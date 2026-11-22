@@ -625,7 +625,8 @@ details.more .stepper output { background: var(--night); }
 
   .bands-body { grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
   .bands-tabs { grid-template-columns: 1fr 1fr; }
-  .band, .band.tramos { grid-template-columns: 1fr auto; gap: 2px 16px; padding: 12px 16px; min-height: 0; position: relative; }
+  /* Every table variant is listed: each sets its own desktop columns with a stronger selector than .band */
+  .band, .band.tramos, .band.motivos, .band.duracion, .band.compara { grid-template-columns: 1fr auto; gap: 2px 16px; padding: 12px 16px; min-height: 0; position: relative; }
   .band > :nth-child(2) { text-align: right; font-weight: 500; }
   .band > :nth-child(4) { text-align: right; }
   .band-head { display: none; }
@@ -729,8 +730,28 @@ details.more .stepper output { background: var(--night); }
 .pile-pin.is-on { opacity: 1; }
 @media (min-width: 1024px) {
   .has-coins .doc-stage { max-width: 560px; }
+}
+@media (min-width: 1440px) {
   /* The money stands on the paper's corner: the note above it stops short */
   .has-coins .doc-foot .doc-note { margin-right: 100px; }
+  /* The box shrinks with the window, keeping its place on the corner, so the third pile
+     never runs past the right edge (full size from about 1500px up). */
+  .coins-box {
+    --cw: clamp(320px, 67.5vw - 642px, 380px);
+    width: var(--cw); height: calc(var(--cw) * 1.1316);
+    right: calc(71px - var(--cw) * 0.876); bottom: calc(var(--cw) * -0.3158);
+  }
+  /* The legend sits above the scene, beside the paper: falling and hopping money never crosses its text */
+  .coins-legend { left: calc(85px + var(--cw) * 0.124); top: auto; bottom: calc(100% + 10px); }
+  /* Notes fade in under it instead of appearing at a hard line */
+  .coins { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 36px); mask-image: linear-gradient(to bottom, transparent, #000 36px); }
+}
+@media (min-width: 1024px) and (max-width: 1439.98px) {
+  /* Laptops: no room beside the paper, so the money lies under it with the legend at its side */
+  .coins-box { top: 100%; bottom: auto; right: 0; width: 100%; height: 240px; margin-top: -24px; }
+  .coins-legend { top: auto; bottom: 8px; left: 8px; }
+  /* A short fade where the notes enter, over the paper's lower edge (the tallest pile reaches close to it) */
+  .coins { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14px); mask-image: linear-gradient(to bottom, transparent, #000 14px); }
 }
 @media (max-width: 1023px) {
   .coins-box { top: 0; bottom: auto; right: 0; width: 58%; height: 240px; }
