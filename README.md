@@ -40,6 +40,7 @@ npm run build    # genera dist/
    - Build command: `npm run build`
    - Output directory: `dist`
 3. Custom domains → afegeix el teu domini. Si el compres a Cloudflare Registrar, el DNS es configura sol.
+   - Si el panell crea el projecte com a Worker (ordre de desplegament `npx wrangler deploy`), també funciona: `wrangler.jsonc` li diu que només pugi els fitxers de `dist`.
 4. Cloudflare aplica automàticament `public/_headers` (seguretat i memòria cau).
 5. Dona d'alta el domini a Google Search Console i envia `https://el-teu-domini/sitemap-index.xml`.
 

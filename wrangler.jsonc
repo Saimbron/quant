@@ -1,0 +1,11 @@
+// Cloudflare (Workers Builds): the site is only static files, so there is no Worker script.
+// With this file present `npx wrangler deploy` uploads dist/ as it is and does not try to
+// add the Astro Cloudflare adapter, which moved the output to dist/client and broke the build.
+{
+  "name": "quant",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
