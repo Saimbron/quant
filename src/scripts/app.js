@@ -318,6 +318,9 @@ export function boot() {
   }
 
   // ---------- Inputs ----------
+  // Nothing is ever sent: Enter in a field must not reload the page. Done here, not with an
+  // inline onsubmit, because the Content-Security-Policy blocks inline handlers.
+  form.addEventListener('submit', (e) => e.preventDefault());
   form.addEventListener('input', (e) => {
     const el = e.target;
     consumeShared();
