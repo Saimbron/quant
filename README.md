@@ -24,7 +24,7 @@ Web estàtica (Astro) amb set calculadores, en castellà i català:
 ```bash
 npm install
 npm run dev      # http://localhost:4321
-npm test         # 20 proves de la lògica fiscal i laboral (AEAT 2026, ET, LGSS)
+npm test         # 24 proves de la lògica fiscal i laboral (AEAT 2026, ET, LGSS)
 npm run build    # genera dist/
 ```
 

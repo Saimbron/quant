@@ -11,6 +11,7 @@ import { T, ROUTES, CALCS } from '../lib/i18n.js';
 import { DEFAULTS, compute, split, fill, makeFormat } from '../lib/calcs.js';
 import { sueldoNeto, asalariadoOAutonomo, TRAMOS_AUTONOMOS, TIPO_AUTONOMOS, DURACION_PARO } from '../lib/tax.js';
 import { guideVars, nb } from '../lib/guide.js';
+import { GUIDE } from '../lib/i18n-guide.js';
 import { SITE } from '../config.js';
 import { absolute, withBase } from '../lib/paths.js';
 
@@ -28,9 +29,11 @@ const path = ROUTES[lang][calc];
 const alternates = { es: ROUTES.es[calc], ca: ROUTES.ca[calc] };
 const resultUnit = calc === 'hora' ? '/h' : '';
 
-// Some answers quote figures worked out by the calculators (placeholders in i18n.js)
+// The questions added with the worked examples live in i18n-guide.js. Some answers quote figures
+// worked out by the calculators, written there as placeholders.
+const extra = GUIDE[lang][calc];
 const faqVars = guideVars(calc, t.locale);
-const faq = c.faq.map(([q, a]) => [nb(q), nb(fill(a, faqVars))]);
+const faq = [...c.faq, ...(extra?.faq ?? [])].map(([q, a]) => [nb(q), nb(fill(a, faqVars))]);
 
 const pageUrl = absolute(path);
 const jsonld = [
@@ -685,7 +688,7 @@ const entradas = calc === 'sueldo' ? {
       </section>
     )}
 
-    {c.guide && <Guide lang={lang} calc={calc} />}
+    {extra && <Guide lang={lang} calc={calc} />}
 
     <AdSlot slot="beforeFaq" lang={lang} />
 

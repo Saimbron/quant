@@ -159,6 +159,15 @@ test('paro: duración, porcentajes y topes', () => {
   assert.equal(prestacionParo({ bruto: 24000, meses: 6 }).total, 0);
 });
 
+test('finiquito: la indemnización por fin de contrato temporal no está exenta de IRPF', () => {
+  const datos = { bruto: 28000, alta: '2024-03-01', baja: '2026-10-31', pagas: 14, vacaciones: 0 };
+  const temporal = finiquito({ ...datos, motivo: 'temporal' });
+  assert.ok(temporal.indemnizacion > 0);
+  assert.equal(temporal.exenta, 0);
+  const objetivo = finiquito({ ...datos, motivo: 'objetivo' });
+  assert.equal(objetivo.exenta, objetivo.indemnizacion); // el despido sí, hasta 180.000 €
+});
+
 test('asalariado o autónomo: misma cifra neta', () => {
   const r = asalariadoOAutonomo({ bruto: 30000, gastos: 150 });
   assert.ok(r.ok);

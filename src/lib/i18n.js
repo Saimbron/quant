@@ -1,5 +1,3 @@
-import { GUIDE } from './i18n-guide.js';
-
 export const LANGS = ['es', 'ca'];
 export const CALCS = ['sueldo', 'finiquito', 'paro', 'autonomos', 'factura', 'hora', 'comparar'];
 
@@ -335,7 +333,7 @@ const es = {
       tope: 'Con el tope legal aplicado.',
       total: 'Total bruto',
       exenta: 'Exenta de IRPF',
-      note: 'El salario, las vacaciones y las pagas llevan IRPF y Seguridad Social. La indemnización legal no tributa hasta 180.000 €.',
+      note: 'El salario, las vacaciones y las pagas llevan IRPF y Seguridad Social. La indemnización legal por despido no tributa hasta 180.000 €; la de fin de contrato temporal sí.',
     },
     resultLabel: 'Total del finiquito',
     stages: {
@@ -375,7 +373,7 @@ const es = {
       ['¿Qué es el finiquito?', 'Es la liquidación de lo que la empresa te debe al terminar el contrato: el salario de los días trabajados del último mes, las vacaciones no disfrutadas y la parte de las pagas extra. Te corresponde siempre, también si te vas tú.'],
       ['¿Finiquito e indemnización son lo mismo?', 'No. El finiquito lo cobras siempre. La indemnización solo cuando la empresa te despide o se acaba un contrato temporal: 33 días por año en el despido improcedente, 20 en el objetivo y 12 al terminar un contrato temporal. Con baja voluntaria o despido disciplinario procedente no hay indemnización.'],
       ['¿Cómo se calcula la indemnización por despido improcedente?', 'Son 33 días de salario por año trabajado, con un máximo de 24 mensualidades. Si empezaste antes del 12 de febrero de 2012, ese tiempo cuenta a 45 días por año, con un máximo de 42 mensualidades. Los meses sueltos cuentan en proporción, y el mes empezado cuenta entero.'],
-      ['¿El finiquito paga impuestos?', 'El salario, las vacaciones y las pagas extra llevan retención de IRPF y cotización a la Seguridad Social, como una nómina. La indemnización legal está exenta de IRPF hasta 180.000 €; lo que se pacte por encima del mínimo legal sí tributa.'],
+      ['¿El finiquito paga impuestos?', 'El salario, las vacaciones y las pagas extra llevan retención de IRPF y cotización a la Seguridad Social, como una nómina. La indemnización legal por despido está exenta de IRPF hasta 180.000 €; lo que se pacte por encima del mínimo legal sí tributa, igual que la indemnización por fin de contrato temporal.'],
       ['¿Puedo firmar el finiquito como «no conforme»?', 'Sí. Si no estás de acuerdo con las cifras, escribe «no conforme» junto a tu firma para poder reclamar después. Para impugnar un despido tienes 20 días hábiles, y para reclamar cantidades, un año.'],
       ['¿Qué supone este cálculo?', 'Que tu sueldo es el mismo todo el año, que tienes 30 días naturales de vacaciones y que la paga de Navidad se genera de enero a diciembre y la de verano de julio a junio. Tu convenio puede decir otra cosa. No incluye el preaviso de 15 días ni otros conceptos del convenio.'],
     ],
@@ -528,7 +526,8 @@ const es = {
     link: 'Cómo calculamos',
     changelog: 'Registro de cambios',
     changes: [
-      ['2026-12-01', 'Los gastos de difícil justificación del autónomo pasan del 5 % al 10 %, con un máximo de 3.000 €, como fija para 2026 el Real Decreto-ley 43/2026. Cambian el precio por hora y la comparación entre asalariado y autónomo.'],
+      ['2026-12-01', 'Los gastos de difícil justificación del autónomo pasan del 5 % al 10 %, con un máximo de 3.000 €, como fija para 2026 el Real Decreto-ley 43/2026, pendiente de convalidación. Cambian el precio por hora y la comparación entre asalariado y autónomo.'],
+      ['2026-12-01', 'La indemnización por fin de contrato temporal deja de mostrarse como exenta de IRPF: la exención solo cubre el despido.'],
       ['2026-12-01', 'Cada calculadora incorpora tres casos resueltos, la explicación de sus conceptos y más preguntas frecuentes, con las cifras comprobadas en el BOE, la Agencia Tributaria, la Seguridad Social y el SEPE.'],
       ['2026-10-30', 'El sueldo neto se puede calcular desde el bruto anual, el bruto de la nómina o lo que llega al banco cada mes.'],
       ['2026-10-21', 'Las monedas de cada calculadora pasan a ser billetes y monedas de euro con la cantidad exacta de cada resultado, hasta el céntimo.'],
@@ -851,7 +850,7 @@ const ca = {
       tope: 'Amb el límit legal aplicat.',
       total: 'Total brut',
       exenta: 'Exempta d’IRPF',
-      note: 'El salari, les vacances i les pagues porten IRPF i Seguretat Social. La indemnització legal no tributa fins a 180.000 €.',
+      note: 'El salari, les vacances i les pagues porten IRPF i Seguretat Social. La indemnització legal per acomiadament no tributa fins a 180.000 €; la de fi de contracte temporal, sí.',
     },
     resultLabel: 'Total de la quitança',
     stages: {
@@ -891,7 +890,7 @@ const ca = {
       ['Què és la quitança (el finiquito)?', 'És la liquidació del que l’empresa et deu quan s’acaba el contracte: el salari dels dies treballats de l’últim mes, les vacances no gaudides i la part de les pagues extra. Et correspon sempre, també si te’n vas tu.'],
       ['La quitança i la indemnització són el mateix?', 'No. La quitança la cobres sempre. La indemnització, només quan l’empresa t’acomiada o s’acaba un contracte temporal: 33 dies per any en l’acomiadament improcedent, 20 en l’objectiu i 12 quan s’acaba un contracte temporal. Amb baixa voluntària o acomiadament disciplinari procedent no hi ha indemnització.'],
       ['Com es calcula la indemnització per acomiadament improcedent?', 'Són 33 dies de salari per any treballat, amb un màxim de 24 mensualitats. Si vas començar abans del 12 de febrer de 2012, aquell temps compta a 45 dies per any, amb un màxim de 42 mensualitats. Els mesos solts compten en proporció, i el mes començat compta sencer.'],
-      ['La quitança paga impostos?', 'El salari, les vacances i les pagues extra porten retenció d’IRPF i cotització a la Seguretat Social, com una nòmina. La indemnització legal està exempta d’IRPF fins a 180.000 €; el que es pacti per sobre del mínim legal sí que tributa.'],
+      ['La quitança paga impostos?', 'El salari, les vacances i les pagues extra porten retenció d’IRPF i cotització a la Seguretat Social, com una nòmina. La indemnització legal per acomiadament està exempta d’IRPF fins a 180.000 €; el que es pacti per sobre del mínim legal sí que tributa, igual que la indemnització per fi de contracte temporal.'],
       ['Puc signar la quitança com a «no conforme»?', 'Sí. Si no estàs d’acord amb les xifres, escriu «no conforme» al costat de la signatura per poder reclamar després. Per impugnar un acomiadament tens 20 dies hàbils, i per reclamar quantitats, un any.'],
       ['Què suposa aquest càlcul?', 'Que el sou és el mateix tot l’any, que tens 30 dies naturals de vacances i que la paga de Nadal es genera de gener a desembre i la d’estiu, de juliol a juny. El teu conveni pot dir una altra cosa. No inclou el preavís de 15 dies ni altres conceptes del conveni.'],
     ],
@@ -1044,7 +1043,8 @@ const ca = {
     link: 'Com calculem',
     changelog: 'Registre de canvis',
     changes: [
-      ['2026-12-01', 'Les despeses de difícil justificació de l’autònom passen del 5 % al 10 %, amb un màxim de 3.000 €, com fixa per al 2026 el Reial decret llei 43/2026. Canvien el preu per hora i la comparació entre assalariat i autònom.'],
+      ['2026-12-01', 'Les despeses de difícil justificació de l’autònom passen del 5 % al 10 %, amb un màxim de 3.000 €, com fixa per al 2026 el Reial decret llei 43/2026, pendent de convalidació. Canvien el preu per hora i la comparació entre assalariat i autònom.'],
+      ['2026-12-01', 'La indemnització per fi de contracte temporal deixa de mostrar-se com a exempta d’IRPF: l’exempció només cobreix l’acomiadament.'],
       ['2026-12-01', 'Cada calculadora incorpora tres casos resolts, l’explicació dels seus conceptes i més preguntes freqüents, amb les xifres comprovades al BOE, l’Agència Tributària, la Seguretat Social i el SEPE.'],
       ['2026-10-30', 'El sou net es pot calcular des del brut anual, el brut de la nòmina o el que arriba al banc cada mes.'],
       ['2026-10-21', 'Les monedes de cada calculadora passen a ser bitllets i monedes d’euro amb la quantitat exacta de cada resultat, fins al cèntim.'],
@@ -1060,16 +1060,6 @@ const ca = {
   },
 };
 
-// Worked examples, vocabulary and the questions that came with them live in their own file
-for (const lang of LANGS) {
-  const t = lang === 'es' ? es : ca;
-  const g = GUIDE[lang];
-  t.guideUse = g.use;
-  for (const calc of CALCS) {
-    if (!g[calc]) continue;
-    t[calc].guide = g[calc].guide;
-    t[calc].faq = [...t[calc].faq, ...g[calc].faq];
-  }
-}
-
+// Worked examples, vocabulary and the questions added with them live in i18n-guide.js. They are kept out
+// of T on purpose: the page script imports T, and those texts are already in the HTML.
 export const T = { es, ca };

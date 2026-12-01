@@ -383,7 +383,8 @@ export function finiquito({ bruto, alta, baja, motivo = 'improcedente', pagas = 
     meses, diasUltimoMes, salario, vacDias, vacImporte, pagasPend, pagasImporte, liquidacion,
     diasPorAnio: motivo === 'improcedente' && ini < REFORMA_2012 ? 45 : regla.dias, mixta,
     diasIndem, indemnizacion, topeAplicado: sinTope > diasIndem + 0.005,
-    exenta: Math.min(indemnizacion, EXENCION_INDEMNIZACION),
+    // La exención del art. 7.e de la Ley del IRPF cubre el despido, no la indemnización por fin de contrato temporal
+    exenta: motivo === 'temporal' ? 0 : Math.min(indemnizacion, EXENCION_INDEMNIZACION),
     total: round2(liquidacion + indemnizacion),
   };
 }

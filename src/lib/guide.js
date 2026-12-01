@@ -44,7 +44,7 @@ export const CASES = {
 };
 
 // Keeps a figure and its unit on the same line: «5,07 %», «590,89 €»
-export const nb = (s) => String(s).replace(/(\d) (?=[%€])/g, '$1 ');
+export const nb = (s) => String(s).replace(/(\d) (?=[%€])/g, (_, digit) => digit + String.fromCharCode(160));
 
 const share = (part, whole, f, d = 1) => f.pct(whole > 0 ? (part / whole) * 100 : 0, d);
 
@@ -78,7 +78,7 @@ function describe(calc, s, r, f) {
     return {
       rows: [o.base, o.duracion, f.eur(x.neto70), x.dias > 180 ? f.eur(x.neto60) : '—', o.total],
       vars: {
-        bruto: f.eur0(s.bruto), base: o.base, duracion: o.duracion, setenta: f.eur(x.base * 0.7), max: f.eur0(x.max), min: f.eur0(x.min),
+        bruto: f.eur0(s.bruto), base: o.base, duracion: o.duracion, setenta: f.eur(x.base * 0.7), max: f.eur(x.max), min: f.eur(x.min),
         neto70: f.eur(x.neto70), neto60: f.eur(x.neto60), cotizacion: f.eur(x.cotizacion), total: o.total,
       },
     };
@@ -141,8 +141,8 @@ export function guideVars(calc, locale) {
     const smi = sueldoNeto({ bruto: SMI.anual });
     return {
       ...common,
-      sube1000: f.eur(b.netoAnual - a.netoAnual), sube1000Mes: f.eur(b.netoMes - a.netoMes),
-      smiMes: f.eur(SMI.mes), smiAnual: f.eur0(SMI.anual), smiNeto: f.eur(smi.netoMes), smiExtra: f.eur(smi.netoExtra), smiTipo: f.pct(smi.tipoIRPF), smiNetoAnual: f.eur(smi.netoAnual),
+      sube1000: f.eur(b.netoAnual - a.netoAnual), sube1000Mes: f.eur0(b.netoMes - a.netoMes),
+      smiMes: f.eur0(SMI.mes), smiAnual: f.eur0(SMI.anual), smiNeto: f.eur(smi.netoMes), smiExtra: f.eur(smi.netoExtra), smiTipo: f.pct(smi.tipoIRPF), smiNetoAnual: f.eur(smi.netoAnual),
     };
   }
   if (calc === 'autonomos') {

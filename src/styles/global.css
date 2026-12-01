@@ -489,7 +489,7 @@ details.more .stepper output { background: var(--night); }
 .case-rows { margin-top: 24px; border-top: 2px solid var(--paper-ink); font-size: 1rem; font-variant-numeric: tabular-nums; }
 .case-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--paper-line); }
 .case-rows dt { color: var(--paper-muted); }
-.case-rows dd { text-align: right; }
+.case-rows dd { text-align: right; white-space: nowrap; }
 .case-rows .is-total { border-bottom: 0; font-weight: 600; }
 .case-rows .is-total dt { color: inherit; }
 .case-text { flex: 1; margin-top: 18px; font-size: 1rem; line-height: 1.5; }
@@ -503,6 +503,8 @@ details.more .stepper output { background: var(--night); }
 .terms-list dd { margin-top: 8px; max-width: 56ch; }
 @media (max-width: 1023px) {
   .guide-cases { grid-template-columns: 1fr; }
+  /* One wide sheet per row: keep the figures near their labels and the lines readable */
+  .case-rows, .case-text { max-width: 62ch; }
 }
 @media (max-width: 767px) {
   .guide-cases, .terms-list { margin-top: 32px; }
@@ -527,6 +529,7 @@ details.more .stepper output { background: var(--night); }
 .faq-a-inline { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: normal; }
 .faq-pane { grid-column: 7 / span 6; position: sticky; top: 120px; align-self: start; min-height: 320px; }
 .faq-pane p { font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem); line-height: 1.3; max-width: 32ch; }
+.faq-pane p.is-long { font-size: var(--step-lead); line-height: 1.4; max-width: 44ch; }
 .faq-pane .swap { display: block; }
 
 /* ---------- Footer ---------- */

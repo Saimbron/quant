@@ -610,7 +610,11 @@ function initFaq() {
     current = i;
     qs.forEach((q, j) => q.setAttribute('aria-expanded', j === i ? 'true' : 'false'));
     answers.forEach((a, j) => { a.hidden = j !== i; });
-    if (pane) swapText(pane, answers[i].textContent, true);
+    if (pane) {
+      // Long answers are set smaller so the sticky pane never grows taller than the screen
+      pane.classList.toggle('is-long', answers[i].textContent.length > 280);
+      swapText(pane, answers[i].textContent, true);
+    }
   };
   qs.forEach((q, i) => {
     q.addEventListener('click', () => select(i, true));
