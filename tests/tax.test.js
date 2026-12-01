@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   sueldoNeto, retencionIRPF, cuotaAutonomo, factura, precioHora, escala, netoAutonomo, tramoAutonomo, facturacionNecesaria,
-  finiquito, mesesServicio, parseDate, prestacionParo, duracionParo, asalariadoOAutonomo, brutoDesdeNeto,
+  finiquito, mesesServicio, parseDate, prestacionParo, duracionParo, asalariadoOAutonomo, brutoDesdeNeto, DIFICIL,
 } from '../src/lib/tax.js';
 
 test('escala', () => {
@@ -84,6 +84,20 @@ test('precio hora: mínimo real pese a los saltos de tramo', () => {
   for (let f = 0; f < p.facturacion - 1; f += 50) assert.ok(netoAutonomo(f, 200).neto < 24000, `f ${f}`);
   const q = facturacionNecesaria(681.21 * 12, 250);
   assert.ok(q <= 14500 + 0.01, `q ${q}`);
+});
+
+test('gastos de difícil justificación de 2026: 10 % con tope de 3.000 € (RDL 43/2026)', () => {
+  assert.deepEqual(DIFICIL, { tipo: 0.1, tope: 3000 });
+  const irpf = (f) => {
+    const rn = f - cuotaAutonomo({ ingresos: f / 12 }).anual;
+    return { rn, esperado: escala(rn - Math.min(rn * 0.1, 3000)) - escala(5550) };
+  };
+  const bajo = irpf(24000); // por debajo del tope: se resta el 10 %
+  assert.ok(bajo.rn * 0.1 < 3000);
+  assert.ok(Math.abs(netoAutonomo(24000, 0).irpf - bajo.esperado) < 0.005);
+  const alto = irpf(60000); // por encima: se restan 3.000 €
+  assert.ok(alto.rn * 0.1 > 3000);
+  assert.ok(Math.abs(netoAutonomo(60000, 0).irpf - alto.esperado) < 0.005);
 });
 
 test('precio hora con objetivo 0 cubre los gastos', () => {

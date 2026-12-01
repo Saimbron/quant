@@ -22,6 +22,9 @@ const SOLIDARIDAD = [
   [Infinity, 0.0146 / 6],
 ];
 
+// Salario mínimo interprofesional de 2026, en 14 pagas (solo se usa en los textos explicativos)
+export const SMI = { mes: 1221, anual: 17094 };
+
 // Límites de entrada: evitan cuelgues y desbordamientos con valores absurdos
 export const LIMITS = {
   money: 100_000_000,
@@ -222,6 +225,11 @@ export function cuotaAutonomo({ ingresos, gastos = 0, tarifaPlana = false, socie
   return { rendimiento, deduccion, computable, tramo: idx, base, cuota, cuotaTabla, anual: round2(cuota * 12) };
 }
 
+// Gastos de difícil justificación en estimación directa simplificada. La regla general es el 5 % con un
+// tope de 2.000 € (art. 30.2.ª del Reglamento del IRPF); para 2026 el Real Decreto-ley 43/2026 lo sube al
+// 10 % con un tope de 3.000 € (disposición adicional 67.ª de la Ley del IRPF).
+export const DIFICIL = { tipo: 0.1, tope: 3000 };
+
 export function factura({ importe, modo = 'base', iva = 0.21, irpf = 0.15 }) {
   importe = money(importe);
   const base = round2(modo === 'total' ? importe / (1 + iva - irpf) : importe);
@@ -236,7 +244,7 @@ export function factura({ importe, modo = 'base', iva = 0.21, irpf = 0.15 }) {
 export function netoAutonomo(facturacion, gastosMes, tarifaPlana = false) {
   const cuota = cuotaAutonomo({ ingresos: facturacion / 12, gastos: gastosMes, tarifaPlana });
   const rn = facturacion - gastosMes * 12 - cuota.anual;
-  const dificil = Math.min(Math.max(0, rn) * 0.05, 2000);
+  const dificil = Math.min(Math.max(0, rn) * DIFICIL.tipo, DIFICIL.tope);
   const base = Math.max(0, rn - dificil);
   const irpf = Math.max(0, escala(base) - escala(5550));
   return { neto: rn - irpf, irpf, cuotaAnual: cuota.anual, tramo: cuota.tramo };

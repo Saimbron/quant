@@ -1,0 +1,49 @@
+---
+// Worked examples and the vocabulary of each calculator. The texts live in i18n.js; every figure in
+// them is a placeholder filled here from src/lib/guide.js, which uses the calculators' own functions.
+import { T } from '../lib/i18n.js';
+import { fill } from '../lib/calcs.js';
+import { guideCases, guideVars, nb } from '../lib/guide.js';
+
+interface Props { lang: 'es' | 'ca'; calc: string }
+const { lang, calc } = Astro.props;
+const t = T[lang];
+const g = t[calc].guide;
+const cases = guideCases(calc, t.locale);
+const vars = guideVars(calc, t.locale);
+---
+<section class="guide wrap" aria-labelledby="gd-h">
+  <div class="bands-head" data-reveal>
+    <h2 id="gd-h" data-lines><span class="ln"><span>{g.heading[0]}</span></span><span class="ln"><span>{g.heading[1]}</span></span></h2>
+  </div>
+  <p class="guide-intro" data-reveal>{g.intro}</p>
+  <div class="guide-cases">
+    {cases.map((k, i) => (
+      <article class="case" data-reveal style={`--i:${i}`}>
+        <h3>{nb(fill(g.cases[i].title, k.vars))}</h3>
+        <p class="case-sub">{nb(fill(g.cases[i].sub, k.vars))}</p>
+        <dl class="case-rows">
+          {g.rows.map((label, j) => (
+            <div class={j === g.rows.length - 1 ? 'is-total' : ''}><dt>{label}</dt><dd>{k.rows[j]}</dd></div>
+          ))}
+        </dl>
+        <p class="case-text">{nb(fill(g.cases[i].text, k.vars))}</p>
+        <button type="button" class="case-use" data-use={JSON.stringify(k.state)}>{t.guideUse}</button>
+      </article>
+    ))}
+  </div>
+</section>
+
+<section class="terms wrap" aria-labelledby="tm-h">
+  <div class="bands-head" data-reveal>
+    <h2 id="tm-h" data-lines><span class="ln"><span>{g.terms.heading[0]}</span></span><span class="ln"><span>{g.terms.heading[1]}</span></span></h2>
+  </div>
+  <dl class="terms-list">
+    {g.terms.items.map(([term, text]) => (
+      <div data-reveal>
+        <dt>{term}</dt>
+        <dd>{nb(fill(text, vars))}</dd>
+      </div>
+    ))}
+  </dl>
+</section>

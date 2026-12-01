@@ -6,9 +6,11 @@ import Faq from './Faq.astro';
 import Stages from './Stages.astro';
 import World from './World.astro';
 import AdSlot from './AdSlot.astro';
+import Guide from './Guide.astro';
 import { T, ROUTES, CALCS } from '../lib/i18n.js';
 import { DEFAULTS, compute, split, fill, makeFormat } from '../lib/calcs.js';
 import { sueldoNeto, asalariadoOAutonomo, TRAMOS_AUTONOMOS, TIPO_AUTONOMOS, DURACION_PARO } from '../lib/tax.js';
+import { guideVars, nb } from '../lib/guide.js';
 import { SITE } from '../config.js';
 import { absolute, withBase } from '../lib/paths.js';
 
@@ -25,6 +27,10 @@ const eur2 = new Intl.NumberFormat(t.locale, { style: 'currency', currency: 'EUR
 const path = ROUTES[lang][calc];
 const alternates = { es: ROUTES.es[calc], ca: ROUTES.ca[calc] };
 const resultUnit = calc === 'hora' ? '/h' : '';
+
+// Some answers quote figures worked out by the calculators (placeholders in i18n.js)
+const faqVars = guideVars(calc, t.locale);
+const faq = c.faq.map(([q, a]) => [nb(q), nb(fill(a, faqVars))]);
 
 const pageUrl = absolute(path);
 const jsonld = [
@@ -45,7 +51,7 @@ const jsonld = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   },
 ];
 
@@ -679,9 +685,11 @@ const entradas = calc === 'sueldo' ? {
       </section>
     )}
 
+    {c.guide && <Guide lang={lang} calc={calc} />}
+
     <AdSlot slot="beforeFaq" lang={lang} />
 
-    <Faq items={c.faq} heading={lang === 'ca' ? 'Preguntes freqüents' : 'Preguntas frecuentes'} />
+    <Faq items={faq} heading={lang === 'ca' ? 'Preguntes freqüents' : 'Preguntas frecuentes'} />
   </main>
 
   <Footer lang={lang} />

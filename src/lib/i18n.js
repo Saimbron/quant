@@ -1,3 +1,5 @@
+import { GUIDE } from './i18n-guide.js';
+
 export const LANGS = ['es', 'ca'];
 export const CALCS = ['sueldo', 'finiquito', 'paro', 'autonomos', 'factura', 'hora', 'comparar'];
 
@@ -497,7 +499,7 @@ const es = {
       note: 'Con 150 € de gastos al mes y sin tarifa plana. Sueldo en 14 pagas, contrato indefinido y sin hijos.',
     },
     faq: [
-      ['¿Cuánto tengo que facturar como autónomo para ganar lo mismo que con mi sueldo?', 'Más que tu sueldo bruto, porque como autónomo pagas toda la cotización, el IRPF y tus gastos. Con 30.000 € brutos y 150 € de gastos al mes, tendrías que facturar unos 35.200 € al año para quedarte el mismo neto. La calculadora lo hace con tus cifras.'],
+      ['¿Cuánto tengo que facturar como autónomo para ganar lo mismo que con mi sueldo?', 'Más que tu sueldo bruto, porque como autónomo pagas toda la cotización, el IRPF y tus gastos. Con 30.000 € brutos y 150 € de gastos al mes, tendrías que facturar {factNormal} al año para quedarte el mismo neto. La calculadora lo hace con tus cifras.'],
       ['¿Qué es el coste para la empresa?', 'Lo que paga la empresa por tenerte en nómina: tu sueldo bruto más su parte de la cotización, un 30,65 % de tu base en 2026 (contingencias comunes, desempleo, FOGASA, formación y MEI). No incluye el seguro de accidentes, que depende de la actividad.'],
       ['¿Por qué no basta con facturar lo mismo que mi bruto?', 'Porque en nómina la empresa paga su parte de la Seguridad Social y tú solo la tuya, un 6,50 %. Como autónomo pagas la cuota entera, que en 2026 va de unos 200 € a más de 600 € al mes.'],
       ['¿Y las vacaciones?', 'Como asalariado cobras 30 días de vacaciones y los festivos. Como autónomo, si paras un mes no facturas. Por eso conviene repartir la facturación necesaria entre once meses, no entre doce.'],
@@ -526,6 +528,8 @@ const es = {
     link: 'Cómo calculamos',
     changelog: 'Registro de cambios',
     changes: [
+      ['2026-12-01', 'Los gastos de difícil justificación del autónomo pasan del 5 % al 10 %, con un máximo de 3.000 €, como fija para 2026 el Real Decreto-ley 43/2026. Cambian el precio por hora y la comparación entre asalariado y autónomo.'],
+      ['2026-12-01', 'Cada calculadora incorpora tres casos resueltos, la explicación de sus conceptos y más preguntas frecuentes, con las cifras comprobadas en el BOE, la Agencia Tributaria, la Seguridad Social y el SEPE.'],
       ['2026-10-30', 'El sueldo neto se puede calcular desde el bruto anual, el bruto de la nómina o lo que llega al banco cada mes.'],
       ['2026-10-21', 'Las monedas de cada calculadora pasan a ser billetes y monedas de euro con la cantidad exacta de cada resultado, hasta el céntimo.'],
       ['2026-10-21', 'Página de metodología y aviso sobre la retención por comunidad autónoma en el sueldo neto.'],
@@ -1011,7 +1015,7 @@ const ca = {
       note: 'Amb 150 € de despeses al mes i sense tarifa plana. Sou en 14 pagues, contracte indefinit i sense fills.',
     },
     faq: [
-      ['Quant he de facturar com a autònom per guanyar el mateix que amb el meu sou?', 'Més que el teu sou brut, perquè com a autònom pagues tota la cotització, l’IRPF i les despeses. Amb 30.000 € bruts i 150 € de despeses al mes, hauries de facturar uns 35.200 € l’any per quedar-te el mateix net. La calculadora ho fa amb les teves xifres.'],
+      ['Quant he de facturar com a autònom per guanyar el mateix que amb el meu sou?', 'Més que el teu sou brut, perquè com a autònom pagues tota la cotització, l’IRPF i les despeses. Amb 30.000 € bruts i 150 € de despeses al mes, hauries de facturar {factNormal} l’any per quedar-te el mateix net. La calculadora ho fa amb les teves xifres.'],
       ['Què és el cost per a l’empresa?', 'El que paga l’empresa per tenir-te en nòmina: el teu sou brut més la seva part de la cotització, un 30,65 % de la base el 2026 (contingències comunes, atur, FOGASA, formació i MEI). No inclou l’assegurança d’accidents, que depèn de l’activitat.'],
       ['Per què no n’hi ha prou amb facturar el mateix que el meu brut?', 'Perquè en nòmina l’empresa paga la seva part de la Seguretat Social i tu només la teva, un 6,50 %. Com a autònom pagues la quota sencera, que el 2026 va d’uns 200 € a més de 600 € al mes.'],
       ['I les vacances?', 'Com a assalariat cobres 30 dies de vacances i els festius. Com a autònom, si pares un mes no factures. Per això convé repartir la facturació necessària entre onze mesos, no entre dotze.'],
@@ -1040,6 +1044,8 @@ const ca = {
     link: 'Com calculem',
     changelog: 'Registre de canvis',
     changes: [
+      ['2026-12-01', 'Les despeses de difícil justificació de l’autònom passen del 5 % al 10 %, amb un màxim de 3.000 €, com fixa per al 2026 el Reial decret llei 43/2026. Canvien el preu per hora i la comparació entre assalariat i autònom.'],
+      ['2026-12-01', 'Cada calculadora incorpora tres casos resolts, l’explicació dels seus conceptes i més preguntes freqüents, amb les xifres comprovades al BOE, l’Agència Tributària, la Seguretat Social i el SEPE.'],
       ['2026-10-30', 'El sou net es pot calcular des del brut anual, el brut de la nòmina o el que arriba al banc cada mes.'],
       ['2026-10-21', 'Les monedes de cada calculadora passen a ser bitllets i monedes d’euro amb la quantitat exacta de cada resultat, fins al cèntim.'],
       ['2026-10-21', 'Pàgina de metodologia i avís sobre la retenció per comunitat autònoma al sou net.'],
@@ -1053,5 +1059,17 @@ const ca = {
     cta: 'Vés a la calculadora',
   },
 };
+
+// Worked examples, vocabulary and the questions that came with them live in their own file
+for (const lang of LANGS) {
+  const t = lang === 'es' ? es : ca;
+  const g = GUIDE[lang];
+  t.guideUse = g.use;
+  for (const calc of CALCS) {
+    if (!g[calc]) continue;
+    t[calc].guide = g[calc].guide;
+    t[calc].faq = [...t[calc].faq, ...g[calc].faq];
+  }
+}
 
 export const T = { es, ca };

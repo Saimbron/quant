@@ -478,6 +478,38 @@ details.more .stepper output { background: var(--night); }
 .bands-body.is-single { grid-template-columns: minmax(0, 1fr); }
 .band .tag { font-size: var(--step-small); font-weight: 500; }
 
+/* ---------- Sections: worked examples and vocabulary ---------- */
+.guide, .terms { padding-block: var(--section) 0; }
+.guide-intro { margin-top: 24px; max-width: 54ch; color: var(--muted); }
+.guide-cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 56px; }
+/* Each case is a small sheet, like the paper of the calculator above */
+.case { display: flex; flex-direction: column; padding: clamp(20px, 2.2vw, 32px); padding-bottom: 16px; background: var(--paper); color: var(--paper-ink); }
+.case h3 { font-size: var(--step-lead); font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; }
+.case-sub { margin-top: 6px; font-size: var(--step-small); color: var(--paper-muted); }
+.case-rows { margin-top: 24px; border-top: 2px solid var(--paper-ink); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.case-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--paper-line); }
+.case-rows dt { color: var(--paper-muted); }
+.case-rows dd { text-align: right; }
+.case-rows .is-total { border-bottom: 0; font-weight: 600; }
+.case-rows .is-total dt { color: inherit; }
+.case-text { flex: 1; margin-top: 18px; font-size: 1rem; line-height: 1.5; }
+.case-use {
+  align-self: flex-start; min-height: 44px; margin-top: 12px; padding: 0; border: 0; background: none; color: inherit;
+  font-size: var(--step-small); font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 0.07em;
+}
+.terms-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 clamp(24px, 5vw, 96px); margin-top: 56px; }
+.terms-list > div { padding: 22px 0 28px; border-top: 1px solid var(--surface-2); }
+.terms-list dt { font-size: var(--step-lead); font-weight: 500; line-height: 1.2; }
+.terms-list dd { margin-top: 8px; max-width: 56ch; }
+@media (max-width: 1023px) {
+  .guide-cases { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .guide-cases, .terms-list { margin-top: 32px; }
+  .terms-list { grid-template-columns: 1fr; }
+  .terms-list > div { padding: 18px 0 22px; }
+}
+
 /* ---------- Section: FAQ ---------- */
 .faq { padding-block: var(--section); }
 .faq-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); }

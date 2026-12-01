@@ -24,7 +24,7 @@ Web estàtica (Astro) amb set calculadores, en castellà i català:
 ```bash
 npm install
 npm run dev      # http://localhost:4321
-npm test         # 19 proves de la lògica fiscal i laboral (AEAT 2026, ET, LGSS)
+npm test         # 20 proves de la lògica fiscal i laboral (AEAT 2026, ET, LGSS)
 npm run build    # genera dist/
 ```
 
@@ -47,7 +47,8 @@ npm run build    # genera dist/
 ## On hi ha cada cosa
 
 - `src/lib/tax.js`: paràmetres i fórmules del 2026 (Seguretat Social, retenció d'IRPF, trams d'autònoms). **Revisa'ls cada gener.**
-- `src/lib/i18n.js`: tots els textos en castellà i català.
+- `src/lib/i18n.js`: els textos de la interfície en castellà i català.
+- `src/lib/i18n-guide.js`: els casos resolts, el vocabulari i les preguntes afegides amb ells. Les xifres entre claus les omple `src/lib/guide.js` amb les funcions de les calculadores; les escrites a mà s'han de revisar cada gener.
 - `src/components/CalcPage.astro`: la pàgina de cada calculadora.
 - `src/scripts/app.js`: la interacció (càlcul en directe, compartir, seccions, preguntes freqüents).
 - `src/styles/global.css`: el sistema de disseny (tokens, tipografia Jost, paleta sorra i molsa).

@@ -5,7 +5,7 @@ import Footer from './Footer.astro';
 import { T, ROUTES } from '../lib/i18n.js';
 import { SITE, ADS_ON } from '../config.js';
 import { absolute, withBase } from '../lib/paths.js';
-import { SS, IPREM, TARIFA_PLANA, TIPO_AUTONOMOS, BASE_MIN_SOCIETARIO, EXENCION_INDEMNIZACION, COTIZACION_PARO } from '../lib/tax.js';
+import { SS, IPREM, TARIFA_PLANA, TIPO_AUTONOMOS, BASE_MIN_SOCIETARIO, EXENCION_INDEMNIZACION, COTIZACION_PARO, DIFICIL } from '../lib/tax.js';
 interface Props { lang: 'es' | 'ca' }
 const { lang } = Astro.props;
 const t = T[lang];
@@ -88,7 +88,7 @@ const jsonld = [{
           <h2><a class="link" href={link('factura')}>Factura</a>, <a class="link" href={link('hora')}>precio por hora</a> y <a class="link" href={link('comparar')}>asalariado o autónomo</a></h2>
           <ul>
             <li>IVA del 21 %, 10 % o 4 % según la <a class="link" href={SRC.iva} rel="noopener" target="_blank">Ley del IVA</a>, y retención del 15 % o del 7 % los primeros años. Cada línea se redondea al céntimo antes de sumar, para que la factura cuadre.</li>
-            <li>El IRPF del autónomo se estima en estimación directa simplificada: un 5 % de gastos de difícil justificación (hasta 2.000 €), la escala general y el mínimo personal, sin deducciones autonómicas.</li>
+            <li>El IRPF del autónomo se estima en estimación directa simplificada: un {DIFICIL.tipo * 100} % de gastos de difícil justificación (hasta {eur0.format(DIFICIL.tope)}, como fija para 2026 el Real Decreto-ley 43/2026), la escala general y el mínimo personal, sin deducciones autonómicas.</li>
             <li>Coste para la empresa: el sueldo bruto más un 30,65 % de cotización empresarial y su parte de la cotización de solidaridad. No incluye el seguro de accidentes, que depende de la actividad.</li>
           </ul>
 
@@ -144,7 +144,7 @@ const jsonld = [{
           <h2><a class="link" href={link('factura')}>Factura</a>, <a class="link" href={link('hora')}>preu per hora</a> i <a class="link" href={link('comparar')}>assalariat o autònom</a></h2>
           <ul>
             <li>IVA del 21 %, 10 % o 4 % segons la <a class="link" href={SRC.iva} rel="noopener" target="_blank">Llei de l’IVA</a>, i retenció del 15 % o del 7 % els primers anys. Cada línia s’arrodoneix al cèntim abans de sumar, perquè la factura quadri.</li>
-            <li>L’IRPF de l’autònom s’estima en estimació directa simplificada: un 5 % de despeses de difícil justificació (fins a 2.000 €), l’escala general i el mínim personal, sense deduccions autonòmiques.</li>
+            <li>L’IRPF de l’autònom s’estima en estimació directa simplificada: un {DIFICIL.tipo * 100} % de despeses de difícil justificació (fins a {eur0.format(DIFICIL.tope)}, com fixa per al 2026 el Reial decret llei 43/2026), l’escala general i el mínim personal, sense deduccions autonòmiques.</li>
             <li>Cost per a l’empresa: el sou brut més un 30,65 % de cotització empresarial i la seva part de la cotització de solidaritat. No inclou l’assegurança d’accidents, que depèn de l’activitat.</li>
           </ul>
 
