@@ -2,6 +2,8 @@
 import { T, ROUTES, CALCS } from '../lib/i18n.js';
 import { SITE, ADS_ON } from '../config.js';
 import { withBase } from '../lib/paths.js';
+import { SALARY_TEXT } from '../lib/i18n-salary.js';
+import { SALARY_HUB } from '../lib/salary.js';
 interface Props { lang: 'es' | 'ca' }
 const { lang } = Astro.props;
 const t = T[lang];
@@ -17,6 +19,7 @@ const updated = new Date(SITE.updated).toLocaleDateString(t.locale, { day: 'nume
     <h2 id="fn-h">{f.navTitle}</h2>
     <ul>
       {CALCS.map((k) => <li><a class="link" href={withBase(ROUTES[lang][k])}>{t.nav[k]}</a></li>)}
+      <li><a class="link" href={withBase(SALARY_HUB[lang])}>{SALARY_TEXT[lang].nav}</a></li>
     </ul>
   </nav>
   <div class="tile tile-time">

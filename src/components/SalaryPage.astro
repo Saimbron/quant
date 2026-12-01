@@ -1,0 +1,203 @@
+---
+// One gross salary turned into its payslip: «30.000 € brutos en neto». Texts in i18n-salary.js,
+// figures from src/lib/salary.js (the calculators' own functions).
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import { T, ROUTES } from '../lib/i18n.js';
+import { SALARY_TEXT } from '../lib/i18n-salary.js';
+import { salaryData, salaryVars, salaryLinks, salaryPath, calcLink, SALARY_HUB } from '../lib/salary.js';
+import { makeFormat, fill } from '../lib/calcs.js';
+import { nb } from '../lib/guide.js';
+import { absolute, withBase } from '../lib/paths.js';
+
+interface Props { lang: 'es' | 'ca'; bruto: number }
+const { lang, bruto } = Astro.props;
+const t = T[lang];
+const s = SALARY_TEXT[lang];
+const f = makeFormat(t.locale);
+const d = salaryData(bruto);
+const { p14, p12 } = d;
+const vars = salaryVars(bruto, t.locale, t.year);
+const say = (text: string) => nb(fill(text, vars));
+
+const path = salaryPath(lang, bruto);
+const alternates = { es: salaryPath('es', bruto), ca: salaryPath('ca', bruto) };
+const other = lang === 'es' ? 'ca' : 'es';
+const hub = withBase(SALARY_HUB[lang]);
+const home = withBase(ROUTES[lang].sueldo);
+const links = salaryLinks(bruto);
+
+const rows = (r: typeof p14) => [
+  ['bruto', f.eur(r.brutoPaga)],
+  ['comunes', f.neg(r.lineas.comunes)],
+  ['desempleo', f.neg(r.lineas.desempleo)],
+  ['fp', f.neg(r.lineas.fp)],
+  ['mei', f.neg(r.lineas.mei)],
+  ...(r.lineas.solidaridad > 0 ? [['solidaridad', f.neg(r.lineas.solidaridad)]] : []),
+  ['irpf', `${f.neg(r.irpfPaga)} (${f.pct(r.tipoIRPF)})`],
+  ['neto', f.eur(r.netoMes)],
+  ...(r.netoExtra != null ? [['extra', f.eur(r.netoExtra)]] : []),
+  ['anual', f.eur(r.netoAnual)],
+];
+const cards = [p14, p12].map((r, i) => ({
+  ...s.payslips.cards[i], rows: rows(r),
+  href: calcLink(home, links.sueldo(r.pagas)),
+}));
+
+const split = [
+  { label: s.split.labels[0], amount: f.eur(d.netoAnual), pct: d.pctNeto, cls: 'is-net' },
+  { label: s.split.labels[1], amount: f.eur(d.irpfAnual), pct: d.pctIRPF, cls: 'is-tax' },
+  { label: s.split.labels[2], amount: f.eur(d.ssAnual), pct: d.pctSS, cls: 'is-ss' },
+];
+const dif = (n: number) => (Math.abs(n) < 0.005 ? s.situations.same : `${n > 0 ? '+' : '−'}${f.eur(Math.abs(n))}`);
+// With no withholding at all there is nothing to compare between family situations
+const showSituations = p14.tipoIRPF > 0;
+
+const crossLinks = {
+  paro: calcLink(withBase(ROUTES[lang].paro), links.paro),
+  finiquito: calcLink(withBase(ROUTES[lang].finiquito), links.finiquito),
+  comparar: calcLink(withBase(ROUTES[lang].comparar), links.comparar),
+};
+const crossText = (x: (typeof s.cross.items)[number]) => say(x.key === 'paro' && d.paroTope ? x.textTope : x.text);
+
+const title = fill(s.title, vars);
+const jsonld = [{
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: s.crumbs[0], item: absolute(ROUTES[lang].sueldo) },
+    { '@type': 'ListItem', position: 2, name: s.crumbs[1], item: absolute(SALARY_HUB[lang]) },
+    { '@type': 'ListItem', position: 3, name: nb(vars.bruto), item: absolute(path) },
+  ],
+}];
+---
+<Base lang={lang} title={title} description={fill(s.description, vars)} path={path} alternates={alternates} jsonld={jsonld}>
+  <a class="skip" href="#contenido">{s.skip}</a>
+  <section class="hero sal-hero">
+    <div class="wrap">
+      <Header lang={lang} otherPath={salaryPath(other, bruto)} />
+      <div class="sal-head">
+        <nav class="sal-crumbs" aria-label={s.crumbsLabel}>
+          <a class="link" href={home}>{s.crumbs[0]}</a><span aria-hidden="true">›</span>
+          <a class="link" href={hub}>{s.crumbs[1]}</a><span aria-hidden="true">›</span>
+          <span aria-current="page">{nb(vars.bruto)}</span>
+        </nav>
+        <h1 class="display">
+          <span class="line"><span data-line style="--i:0">{say(s.h1[0])}</span></span>
+          <span class="line"><span data-line style="--i:1">{say(s.h1[1])}</span></span>
+        </h1>
+        <div class="sal-top">
+          <div>
+            <p class="lead" data-rise style="--i:0">{say(s.lead)}{d.esSMI && <> {say(s.smi)}</>}{d.bajoSMI && <> {say(s.bajoSMI)}</>}</p>
+            <p class="sal-basis" data-rise style="--i:1">{say(s.basis)}</p>
+            <a class="sal-cta" data-rise style="--i:2" href={cards[0].href}>{s.open}</a>
+          </div>
+          <dl class="sal-figure" data-rise style="--i:1">
+            <dt>{s.payslips.rows.neto} · {cards[0].title}</dt>
+            <dd>{f.eur(p14.netoMes)}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="contenido">
+    <section class="sal-sec wrap" aria-labelledby="sp-h">
+      <div class="bands-head"><h2 id="sp-h" data-lines><span class="ln"><span>{s.payslips.heading[0]}</span></span><span class="ln"><span>{s.payslips.heading[1]}</span></span></h2></div>
+      <div class="sal-cards">
+        {cards.map((c) => (
+          <article class="case">
+            <h3>{c.title}</h3>
+            <p class="case-sub">{c.sub}</p>
+            <dl class="case-rows">
+              {c.rows.map(([k, v], j) => (
+                <div class={j === c.rows.length - 1 ? 'is-total' : undefined}><dt>{s.payslips.rows[k]}</dt><dd>{v}</dd></div>
+              ))}
+            </dl>
+            <a class="case-use" href={c.href} aria-label={`${s.open}: ${nb(vars.bruto)}, ${c.title}`}>{s.open}</a>
+          </article>
+        ))}
+      </div>
+      {d.solidaridad && <p class="sal-note">{say(s.payslips.solidaridad)}</p>}
+    </section>
+
+    <section class="sal-sec wrap" aria-labelledby="ss-h">
+      <div class="bands-head"><h2 id="ss-h" data-lines><span class="ln"><span>{s.split.heading[0]}</span></span><span class="ln"><span>{s.split.heading[1]}</span></span></h2></div>
+      <div class="sal-bar" aria-hidden="true">{split.map((x) => <i class={x.cls} style={`flex-grow:${x.pct.toFixed(2)}`}></i>)}</div>
+      <dl class="sal-split">
+        {split.map((x) => (
+          <div class={x.cls}><dt>{x.label}</dt><dd><b>{x.amount}</b><span>{f.pct(x.pct, 1)}</span></dd></div>
+        ))}
+      </dl>
+      <p class="sal-text">{say(p14.tipoIRPF > 0 ? s.split.text : s.split.textSinIRPF)}</p>
+    </section>
+
+    {showSituations && (
+      <section class="sal-sec wrap" aria-labelledby="st-h">
+        <div class="bands-head"><h2 id="st-h" data-lines><span class="ln"><span>{s.situations.heading[0]}</span></span><span class="ln"><span>{s.situations.heading[1]}</span></span></h2></div>
+        <p class="guide-intro">{nb(s.situations.intro)}</p>
+        <div class="sal-table-wrap" role="region" aria-labelledby="st-h" tabindex="0">
+          <table class="sal-table" aria-labelledby="st-h">
+            <thead><tr>{s.situations.cols.map((c, i) => <th scope="col" class={i === 3 ? 'opt' : undefined}>{c}</th>)}</tr></thead>
+            <tbody>
+              {d.situations.map((x) => (
+                <tr class={x.key === 'base' ? 'is-current' : undefined}>
+                  <th scope="row">{s.situations.rows[x.key]}</th>
+                  <td>{f.pct(x.tipoIRPF)}</td>
+                  <td>{f.eur(x.netoMes)}</td>
+                  <td class="opt">{x.key === 'base' ? s.situations.ref : dif(x.dif)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="sal-note">{s.situations.note}</p>
+      </section>
+    )}
+
+    <section class="sal-sec wrap" aria-labelledby="sn-h">
+      <div class="bands-head"><h2 id="sn-h" data-lines><span class="ln"><span>{s.neighbours.heading[0]}</span></span><span class="ln"><span>{s.neighbours.heading[1]}</span></span></h2></div>
+      <p class="guide-intro">{s.neighbours.intro}</p>
+      <div class="sal-table-wrap" role="region" aria-labelledby="sn-h" tabindex="0">
+        <table class="sal-table" aria-labelledby="sn-h">
+          <thead><tr>{s.neighbours.cols.map((c, i) => <th scope="col" class={i === 2 || i === 3 ? 'opt' : undefined}>{c}</th>)}</tr></thead>
+          <tbody>
+            {d.neighbours.map((x) => (
+              <tr class={x.current ? 'is-current' : undefined}>
+                <th scope="row">{x.current ? <span aria-current="page">{f.eur0(x.bruto)}</span> : <a href={withBase(salaryPath(lang, x.bruto))}>{f.eur0(x.bruto)}</a>}</th>
+                <td>{f.eur(x.netoMes)}</td>
+                <td class="opt">{f.pct(x.tipoIRPF)}</td>
+                <td class="opt">{f.eur(x.netoAnual)}</td>
+                <td>{x.current ? s.neighbours.current : dif(x.dif)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="terms sal-sec wrap" aria-labelledby="sc-h">
+      <div class="bands-head"><h2 id="sc-h" data-lines><span class="ln"><span>{s.cross.heading[0]}</span></span><span class="ln"><span>{s.cross.heading[1]}</span></span></h2></div>
+      <dl class="terms-list sal-cross">
+        {s.cross.items.map((x) => (
+          <div>
+            <dt>{x.term}</dt>
+            <dd>{crossText(x)} <a class="link" href={crossLinks[x.key]}>{x.link}</a></dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="sal-sec sal-end wrap">
+      <p class="sal-note">{say(s.foot)}</p>
+      <p class="sal-links"><a class="link" href={hub}>{s.all}</a> · <a class="link" href={withBase(ROUTES[lang].metodologia)}>{s.method}</a></p>
+    </section>
+  </main>
+
+  <Footer lang={lang} />
+  <script>
+    import { boot } from '../scripts/app.js';
+    document.addEventListener('astro:page-load', boot);
+  </script>
+</Base>

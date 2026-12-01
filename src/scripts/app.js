@@ -221,7 +221,11 @@ export function boot() {
   }
 
   const shared = sanitize(calc, readShared());
-  if (Object.keys(shared).length) { writeForm(shared); sharedPending = true; }
+  if (Object.keys(shared).length) {
+    form.querySelectorAll('[data-today]').forEach((el) => { if (!(el.name in shared)) el.value = today(); });
+    writeForm(shared);
+    sharedPending = true;
+  }
   else {
     const stored = sanitize(calc, readStore(calc));
     if (Object.keys(stored).length) writeForm(stored);

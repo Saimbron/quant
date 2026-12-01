@@ -526,6 +526,7 @@ const es = {
     link: 'Cómo calculamos',
     changelog: 'Registro de cambios',
     changes: [
+      ['2026-12-01', 'Nueva tabla de sueldos: una página para 47 sueldos brutos, de 15.000 a 100.000 €, con la nómina en 12 y 14 pagas, cómo cambia con hijos y lo que cuesta a la empresa.'],
       ['2026-12-01', 'Los gastos de difícil justificación del autónomo pasan del 5 % al 10 %, con un máximo de 3.000 €, como fija para 2026 el Real Decreto-ley 43/2026, pendiente de convalidación. Cambian el precio por hora y la comparación entre asalariado y autónomo.'],
       ['2026-12-01', 'La indemnización por fin de contrato temporal deja de mostrarse como exenta de IRPF: la exención solo cubre el despido.'],
       ['2026-12-01', 'Cada calculadora incorpora tres casos resueltos, la explicación de sus conceptos y más preguntas frecuentes, con las cifras comprobadas en el BOE, la Agencia Tributaria, la Seguridad Social y el SEPE.'],
@@ -1043,6 +1044,7 @@ const ca = {
     link: 'Com calculem',
     changelog: 'Registre de canvis',
     changes: [
+      ['2026-12-01', 'Nova taula de sous: una pàgina per a 47 sous bruts, de 15.000 a 100.000 €, amb la nòmina en 12 i 14 pagues, com canvia amb fills i el que costa a l’empresa.'],
       ['2026-12-01', 'Les despeses de difícil justificació de l’autònom passen del 5 % al 10 %, amb un màxim de 3.000 €, com fixa per al 2026 el Reial decret llei 43/2026, pendent de convalidació. Canvien el preu per hora i la comparació entre assalariat i autònom.'],
       ['2026-12-01', 'La indemnització per fi de contracte temporal deixa de mostrar-se com a exempta d’IRPF: l’exempció només cobreix l’acomiadament.'],
       ['2026-12-01', 'Cada calculadora incorpora tres casos resolts, l’explicació dels seus conceptes i més preguntes freqüents, amb les xifres comprovades al BOE, l’Agència Tributària, la Seguretat Social i el SEPE.'],

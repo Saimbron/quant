@@ -1,0 +1,10 @@
+---
+import SalaryPage from '../../../components/SalaryPage.astro';
+import { SALARIES, salarySlug } from '../../../lib/salary.js';
+
+export function getStaticPaths() {
+  return SALARIES.map((bruto) => ({ params: { slug: salarySlug('ca', bruto) }, props: { bruto } }));
+}
+const { bruto } = Astro.props;
+---
+<SalaryPage lang="ca" bruto={bruto} />

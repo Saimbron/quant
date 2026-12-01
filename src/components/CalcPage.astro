@@ -12,6 +12,8 @@ import { DEFAULTS, compute, split, fill, makeFormat } from '../lib/calcs.js';
 import { sueldoNeto, asalariadoOAutonomo, TRAMOS_AUTONOMOS, TIPO_AUTONOMOS, DURACION_PARO } from '../lib/tax.js';
 import { guideVars, nb } from '../lib/guide.js';
 import { GUIDE } from '../lib/i18n-guide.js';
+import { SALARY_TEXT } from '../lib/i18n-salary.js';
+import { SALARIES, SALARY_HUB } from '../lib/salary.js';
 import { SITE } from '../config.js';
 import { absolute, withBase } from '../lib/paths.js';
 
@@ -550,7 +552,7 @@ const entradas = calc === 'sueldo' ? {
                 ))}
               </div>
             ))}
-            <p class="bands-note">{c.table.note}</p>
+            <p class="bands-note">{c.table.note} <a class="link" href={withBase(SALARY_HUB[lang])}>{nb(fill(SALARY_TEXT[lang].homeLink, { min: eur.format(SALARIES[0]), max: eur.format(SALARIES.at(-1)) }))}</a></p>
           </div>
         </div>
       </section>

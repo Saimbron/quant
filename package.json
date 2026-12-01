@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/csp.mjs",
     "preview": "astro preview",
-    "test": "node --test tests/tax.test.js tests/guide.test.js"
+    "test": "node --test tests/tax.test.js tests/guide.test.js tests/salary.test.js"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.4",

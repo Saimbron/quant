@@ -24,7 +24,7 @@ Web estàtica (Astro) amb set calculadores, en castellà i català:
 ```bash
 npm install
 npm run dev      # http://localhost:4321
-npm test         # 24 proves de la lògica fiscal i laboral (AEAT 2026, ET, LGSS)
+npm test         # 27 proves de la lògica fiscal i laboral (AEAT 2026, ET, LGSS)
 npm run build    # genera dist/
 ```
 
@@ -50,6 +50,7 @@ npm run build    # genera dist/
 - `src/lib/i18n.js`: els textos de la interfície en castellà i català.
 - `src/lib/i18n-guide.js`: els casos resolts, el vocabulari i les preguntes afegides amb ells. Les xifres entre claus les omple `src/lib/guide.js` amb les funcions de les calculadores; les escrites a mà s'han de revisar cada gener.
 - `src/components/CalcPage.astro`: la pàgina de cada calculadora.
+- `src/lib/salary.js`, `src/lib/i18n-salary.js`, `src/components/SalaryPage.astro` i `SalaryHub.astro`: les pàgines per sou brut (`/sueldo-neto/30000-euros-brutos/`, `/ca/sou-net/30000-euros-bruts/`) i la seva taula general. La llista de sous és a `SALARIES`; totes les xifres surten de `tax.js`.
 - `src/scripts/app.js`: la interacció (càlcul en directe, compartir, seccions, preguntes freqüents).
 - `src/styles/global.css`: el sistema de disseny (tokens, tipografia Jost, paleta sorra i molsa).
 

@@ -1,11 +1,11 @@
 ---
 import { T, ROUTES, CALCS } from '../lib/i18n.js';
 import { withBase } from '../lib/paths.js';
-interface Props { lang: 'es' | 'ca'; calc?: string }
-const { lang, calc } = Astro.props;
+interface Props { lang: 'es' | 'ca'; calc?: string; otherPath?: string }
+const { lang, calc, otherPath } = Astro.props;
 const t = T[lang];
 const other = lang === 'es' ? 'ca' : 'es';
-const otherHref = withBase(ROUTES[other][calc && calc in ROUTES[other] ? calc : 'sueldo']);
+const otherHref = withBase(otherPath ?? ROUTES[other][calc && calc in ROUTES[other] ? calc : 'sueldo']);
 ---
 <div class="bar">
   <a class="wordmark" href={withBase(ROUTES[lang].sueldo)} aria-label="Quantneto" translate="no">

@@ -1,0 +1,87 @@
+---
+// Index of the pages per gross salary: one table, every row links to its page.
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import { T, ROUTES } from '../lib/i18n.js';
+import { SALARY_TEXT } from '../lib/i18n-salary.js';
+import { salaryIndex, salaryPath, hubVars, SALARY_HUB } from '../lib/salary.js';
+import { makeFormat, fill } from '../lib/calcs.js';
+import { nb } from '../lib/guide.js';
+import { absolute, withBase } from '../lib/paths.js';
+
+interface Props { lang: 'es' | 'ca' }
+const { lang } = Astro.props;
+const t = T[lang];
+const s = SALARY_TEXT[lang];
+const h = s.hub;
+const f = makeFormat(t.locale);
+const list = salaryIndex();
+const vars = { ...hubVars(t.locale, t.year) };
+const say = (text: string) => nb(fill(text, vars));
+const other = lang === 'es' ? 'ca' : 'es';
+const home = withBase(ROUTES[lang].sueldo);
+// On phones the table keeps the gross and the two monthly nets, which is what the page promises
+const optional = [2, 4, 5];
+const jsonld = [{
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: s.crumbs[0], item: absolute(ROUTES[lang].sueldo) },
+    { '@type': 'ListItem', position: 2, name: s.crumbs[1], item: absolute(SALARY_HUB[lang]) },
+  ],
+}];
+---
+<Base lang={lang} title={fill(h.title, vars)} description={fill(h.description, vars)} path={SALARY_HUB[lang]} alternates={SALARY_HUB} jsonld={jsonld}>
+  <a class="skip" href="#contenido">{s.skip}</a>
+  <section class="hero sal-hero">
+    <div class="wrap">
+      <Header lang={lang} otherPath={SALARY_HUB[other]} />
+      <div class="sal-head">
+        <nav class="sal-crumbs" aria-label={s.crumbsLabel}>
+          <a class="link" href={home}>{s.crumbs[0]}</a><span aria-hidden="true">›</span>
+          <span aria-current="page">{s.crumbs[1]}</span>
+        </nav>
+        <h1 class="display">
+          <span class="line"><span data-line style="--i:0">{h.h1[0]}</span></span>
+          <span class="line"><span data-line style="--i:1">{h.h1[1]}</span></span>
+        </h1>
+        <p class="lead" data-rise style="--i:0">{say(h.lead)}</p>
+      </div>
+    </div>
+  </section>
+
+  <main id="contenido">
+    <section class="sal-sec sal-first wrap">
+      <div class="sal-table-wrap" role="region" aria-label={h.table} tabindex="0">
+        <table class="sal-table sal-index" aria-label={h.table}>
+          <thead><tr>{h.cols.map((c, i) => <th scope="col" class={optional.includes(i) ? 'opt' : undefined}>{c}</th>)}</tr></thead>
+          <tbody>
+            {list.map((x) => (
+              <tr>
+                <th scope="row"><a href={withBase(salaryPath(lang, x.bruto))}>{f.eur0(x.bruto)}</a>{x.esSMI && <>{' '}<span class="sal-tag">{h.smi}</span></>}</th>
+                <td>{f.eur(x.neto14)}</td>
+                <td class="opt">{f.eur(x.extra)}</td>
+                <td>{f.eur(x.neto12)}</td>
+                <td class="opt">{f.pct(x.tipoIRPF)}</td>
+                <td class="opt">{f.eur(x.netoAnual)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="sal-note">{nb(fill(s.basis, vars))}</p>
+    </section>
+
+    <section class="sal-sec sal-end wrap">
+      <p class="sal-text">{h.other}</p>
+      <a class="sal-cta" href={home}>{h.cta}</a>
+    </section>
+  </main>
+
+  <Footer lang={lang} />
+  <script>
+    import { boot } from '../scripts/app.js';
+    document.addEventListener('astro:page-load', boot);
+  </script>
+</Base>
