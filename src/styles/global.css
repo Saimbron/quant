@@ -480,6 +480,7 @@ details.more .stepper output { background: var(--night); }
 
 /* ---------- Sections: worked examples and vocabulary ---------- */
 .guide, .terms { padding-block: var(--section) 0; }
+.terms.is-spaced { padding-bottom: var(--section); }
 .guide-intro { margin-top: 24px; max-width: 54ch; color: var(--muted); }
 .guide-cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 56px; }
 /* Each case is a small sheet, like the paper of the calculator above */
@@ -546,7 +547,7 @@ details.more .stepper output { background: var(--night); }
 .tile-mail { grid-column: span 3; }
 .tile-mail a { font-size: 1.25rem; word-break: break-word; }
 .tile-word { grid-column: span 8; min-height: 320px; background: var(--ink); color: var(--bg); align-items: center; justify-content: center; overflow: hidden; }
-.tile-word [data-wordmark] { display: inline-flex; font-size: clamp(5rem, 1rem + 13vw, 15rem); font-weight: 700; text-transform: uppercase; letter-spacing: -0.05em; line-height: 0.8; }
+.tile-word [data-wordmark] { display: inline-flex; font-size: clamp(2.75rem, 0.5rem + 8.5vw, 9.5rem); font-weight: 700; text-transform: uppercase; letter-spacing: -0.05em; line-height: 0.8; }
 .tile-word .ch { display: inline-block; overflow: hidden; padding-bottom: 0.04em; }
 .tile-word .ch > span { display: inline-block; }
 .tile-cta { grid-column: span 4; min-height: 320px; background: var(--accent); color: var(--accent-ink); transition: background-color var(--t-hover) ease; }

@@ -540,7 +540,8 @@ export function boot() {
 
   // ---------- 3D money: loaded on idle, only where WebGL works ----------
   const coinCanvas = hero.querySelector('[data-coins]');
-  if (coinCanvas && webglOK()) {
+  // Phones skip the scene: it is most of the page's script and the small screen shows little of it
+  if (coinCanvas && webglOK() && matchMedia('(min-width: 768px)').matches) {
     whenIdle(() => {
       import('./cash.js').then(({ mountCash }) => {
         if (!coinCanvas.isConnected) return;

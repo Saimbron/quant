@@ -180,7 +180,7 @@ function drawNote(d, { back = false } = {}) {
   g.textAlign = 'left';
   g.fillStyle = hexA(d.ink, 0.45);
   g.font = `500 ${Math.round(H * 0.03)}px ${FONT}`;
-  g.fillText('QUANT · '.repeat(48), W * 0.03, H * 0.975);
+  g.fillText('QUANTNETO · '.repeat(32), W * 0.03, H * 0.975);
   g.strokeStyle = hexA(d.deep, 0.32);
   g.lineWidth = 2;
   g.strokeRect(W * 0.012, H * 0.02, W * 0.976, H * 0.96);

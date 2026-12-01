@@ -524,29 +524,6 @@ const entradas = calc === 'sueldo' ? {
   <main>
     <AdSlot slot="afterHero" lang={lang} />
 
-    {c.stages && <Stages lang={lang} calc={calc} />}
-
-    <World lang={lang} calc={calc} />
-
-    {calc === 'sueldo' && (
-      <section class="figure" aria-labelledby="fig-h">
-        <div class="wrap" style="display:flex;flex-direction:column;flex:1;width:100%">
-          <h2 id="fig-h" data-reveal>{c.figure.question}</h2>
-          <div class="figure-control" data-reveal style="--i:1">
-            <label for="fig-bruto"><span>{c.figure.control}</span><output data-fig-out class="num">{eur.format(s.bruto)}</output></label>
-            <input id="fig-bruto" type="range" min="12000" max="120000" step="500" value={s.bruto} data-fig />
-          </div>
-          <div class="figure-year" aria-hidden="true" data-reveal style="--i:2">
-            {Array.from({ length: 52 }, (_, i) => <i class={i < Math.round(r.raw.diasHacienda / 7) ? 'on' : ''}></i>)}
-          </div>
-          <div class="figure-bottom">
-            <p class="figure-number" data-reveal><span data-fig-days>{r.raw.diasHacienda}</span><small>{c.figure.unit}</small></p>
-            <p class="figure-sentence" data-reveal style="--i:1">{c.figure.sentence}</p>
-          </div>
-        </div>
-      </section>
-    )}
-
     {calc === 'sueldo' && (
       <section class="bands wrap" aria-labelledby="tbl-h">
         <div class="bands-head" data-reveal>
@@ -688,7 +665,30 @@ const entradas = calc === 'sueldo' ? {
       </section>
     )}
 
-    {extra && <Guide lang={lang} calc={calc} />}
+    {extra && <Guide lang={lang} calc={calc} spaced={!!c.stages} />}
+
+    {c.stages && <Stages lang={lang} calc={calc} />}
+
+    <World lang={lang} calc={calc} />
+
+    {calc === 'sueldo' && (
+      <section class="figure" aria-labelledby="fig-h">
+        <div class="wrap" style="display:flex;flex-direction:column;flex:1;width:100%">
+          <h2 id="fig-h" data-reveal>{c.figure.question}</h2>
+          <div class="figure-control" data-reveal style="--i:1">
+            <label for="fig-bruto"><span>{c.figure.control}</span><output data-fig-out class="num">{eur.format(s.bruto)}</output></label>
+            <input id="fig-bruto" type="range" min="12000" max="120000" step="500" value={s.bruto} data-fig />
+          </div>
+          <div class="figure-year" aria-hidden="true" data-reveal style="--i:2">
+            {Array.from({ length: 52 }, (_, i) => <i class={i < Math.round(r.raw.diasHacienda / 7) ? 'on' : ''}></i>)}
+          </div>
+          <div class="figure-bottom">
+            <p class="figure-number" data-reveal><span data-fig-days>{r.raw.diasHacienda}</span><small>{c.figure.unit}</small></p>
+            <p class="figure-sentence" data-reveal style="--i:1">{c.figure.sentence}</p>
+          </div>
+        </div>
+      </section>
+    )}
 
     <AdSlot slot="beforeFaq" lang={lang} />
 

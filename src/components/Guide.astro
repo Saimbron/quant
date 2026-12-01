@@ -6,8 +6,9 @@ import { GUIDE } from '../lib/i18n-guide.js';
 import { fill } from '../lib/calcs.js';
 import { guideCases, guideVars, nb } from '../lib/guide.js';
 
-interface Props { lang: 'es' | 'ca'; calc: string }
-const { lang, calc } = Astro.props;
+// `spaced`: the next section is a full-width panel, so the vocabulary needs room below it
+interface Props { lang: 'es' | 'ca'; calc: string; spaced?: boolean }
+const { lang, calc, spaced = false } = Astro.props;
 const t = T[lang];
 const g = GUIDE[lang][calc].guide;
 const use = GUIDE[lang].use;
@@ -37,7 +38,7 @@ const titles = cases.map((k, i) => nb(fill(g.cases[i].title, k.vars)));
   </div>
 </section>
 
-<section class="terms wrap" aria-labelledby="tm-h">
+<section class:list={['terms', 'wrap', { 'is-spaced': spaced }]} aria-labelledby="tm-h">
   <div class="bands-head" data-reveal>
     <h2 id="tm-h" data-lines><span class="ln"><span>{g.terms.heading[0]}</span></span><span class="ln"><span>{g.terms.heading[1]}</span></span></h2>
   </div>

@@ -1,6 +1,6 @@
 // Datos del sitio
 export const SITE = {
-  name: 'Quant',
+  name: 'Quantneto',
   url: 'https://quantneto.com',
   email: 'hola@quantneto.com',
   // Titular del sitio (obligatorio por la LSSI en el aviso legal)

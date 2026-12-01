@@ -1,4 +1,4 @@
-# Quant: calculadores de sou i autònoms (2026)
+# Quantneto: calculadores de sou i autònoms (2026)
 
 Web estàtica (Astro) amb set calculadores, en castellà i català:
 
