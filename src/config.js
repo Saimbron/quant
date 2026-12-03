@@ -21,7 +21,7 @@ export const SITE = {
   },
 
   // Cloudflare Web Analytics (sin cookies). Ponlo a true si lo activas en Cloudflare Pages.
-  cloudflareAnalytics: false,
+  cloudflareAnalytics: true,
 };
 
 export const ADS_ON = /^ca-pub-\d{10,}$/.test(SITE.ads.client);
