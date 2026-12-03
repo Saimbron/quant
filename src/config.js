@@ -20,8 +20,11 @@ export const SITE = {
     },
   },
 
-  // Cloudflare Web Analytics (sin cookies). Ponlo a true si lo activas en Cloudflare Pages.
+  // Cloudflare Web Analytics (sin cookies). Con `true` se carga el medidor, la CSP lo admite y el aviso
+  // legal lo explica. El identificador es el del sitio en Cloudflare (Analytics & Logs > Web Analytics);
+  // no es secreto: va en el HTML de cada página.
   cloudflareAnalytics: true,
+  cloudflareToken: '3098b747613d486e911b7d7c9582f6c8',
 };
 
 export const ADS_ON = /^ca-pub-\d{10,}$/.test(SITE.ads.client);

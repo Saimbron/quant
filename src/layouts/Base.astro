@@ -60,6 +60,10 @@ const fullTitle = title.includes(SITE.name) ? title : `${title} · ${SITE.name}`
     {jsonld.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
 
     <script is:inline>document.documentElement.classList.add('js')</script>
+    {/* Visit counter without cookies. Left out of the preview build so it does not mix with the real figures. */}
+    {SITE.cloudflareAnalytics && SITE.cloudflareToken && !PREVIEW && (
+      <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: SITE.cloudflareToken })}></script>
+    )}
     <ClientRouter fallback="swap" />
   </head>
   <body>
