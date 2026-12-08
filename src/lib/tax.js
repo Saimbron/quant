@@ -12,16 +12,21 @@ if (!PARAMS[YEAR]) throw new Error(`No hay parámetros para ${YEAR}: añádelos 
 const ACTIVE = PARAMS[YEAR];
 let P = ACTIVE;
 
-// Ejecuta `fn` con las reglas de otro año, para comparar dos años en una misma página
-export function withYear(year, fn) {
-  if (!PARAMS[year]) throw new Error(`No hay parámetros para ${year}`);
+// Ejecuta `fn` con otros parámetros: los de otro año (withYear) o una variante de ellos
+export function withParams(params, fn) {
   const prev = P;
-  P = PARAMS[year];
+  P = params;
   try {
     return fn();
   } finally {
     P = prev;
   }
+}
+
+// Ejecuta `fn` con las reglas de otro año, para comparar dos años en una misma página
+export function withYear(year, fn) {
+  if (!PARAMS[year]) throw new Error(`No hay parámetros para ${year}`);
+  return withParams(PARAMS[year], fn);
 }
 
 export const SS = ACTIVE.ss;
@@ -102,11 +107,13 @@ export function retencionIRPF({ bruto, cotizaciones, hijos = 0, menores3 = 0, co
   const cuota1 = escala(base);
   const cuota2 = escala(minimo);
   let cuota = cuota1 > cuota2 ? cuota1 - cuota2 : 0;
-  // Desde 2027 la deducción de los salarios bajos se resta ya en la nómina, antes del límite del 43 %
-  // (art. 85.3 del Reglamento del IRPF)
+  // Desde 2027 la deducción de los salarios bajos se resta ya en la nómina (art. 85.3 del Reglamento del
+  // IRPF) y después se aplica el límite del 43 % (art. 85.4), que es el orden en que está escrito.
+  // `limiteAntes` calcula la otra lectura posible, para decir cuánto cambiaría (yearpage.js).
   const d = P.deduccion;
-  if (d.enNomina && bruto < d.fin) cuota = Math.max(0, cuota - (bruto <= d.hasta ? d.importe : d.importe - d.pendiente * (bruto - d.hasta)));
-  if (bruto <= 35200) cuota = Math.min(cuota, (bruto - limite) * 0.43);
+  const rebaja = d.enNomina && bruto < d.fin ? (bruto <= d.hasta ? d.importe : d.importe - d.pendiente * (bruto - d.hasta)) : 0;
+  const tope = bruto <= 35200 ? (bruto - limite) * 0.43 : Infinity;
+  cuota = d.limiteAntes ? Math.max(0, Math.min(cuota, tope) - rebaja) : Math.min(Math.max(0, cuota - rebaja), tope);
 
   let tipo = trunc2((cuota / bruto) * 100);
   if (temporal && tipo < 2) tipo = 2;
@@ -193,13 +200,11 @@ export const TARIFA_PLANA = ACTIVE.autonomos.tarifaPlana;
 export const BASE_MIN_SOCIETARIO = ACTIVE.autonomos.baseMinSocietario;
 
 export function tramoAutonomo(computable) {
-  // El tramo 3 de la tabla reducida termina antes de 1.166,70 €: esa cifra ya es tabla general
-  if (computable < 1166.7) {
-    if (computable <= 670) return 0;
-    if (computable <= 900) return 1;
-    return 2;
-  }
-  return P.autonomos.tramos.findIndex((t, i) => i >= 3 && computable <= t.hasta);
+  const tramos = P.autonomos.tramos;
+  // Tabla reducida (los tres primeros tramos): va «hasta» cada tope, salvo el tercero, que termina antes
+  // del suyo (1.166,70 € ya es tabla general)
+  if (computable < tramos[2].hasta) return computable <= tramos[0].hasta ? 0 : computable <= tramos[1].hasta ? 1 : 2;
+  return tramos.findIndex((t, i) => i >= 3 && computable <= t.hasta);
 }
 
 export function cuotaAutonomo({ ingresos, gastos = 0, tarifaPlana = false, societario = false }) {

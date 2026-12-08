@@ -38,7 +38,7 @@ test('2027: la deducción baja 0,2 € por euro desde 18.004 € y se agota en 2
     const cotizaciones = sueldoNeto({ bruto }).ssAnual;
     return retencionIRPF({ bruto, cotizaciones }).cuota;
   });
-  // Nunca se retiene más que en 2026 con el mismo MEI... ni menos de cero
+  // Nunca sale una retención negativa
   for (let bruto = 16000; bruto <= 24000; bruto += 250) {
     const r = en(2027, () => sueldoNeto({ bruto }));
     assert.ok(r.irpfAnual >= 0 && r.tipoIRPF >= 0, `retención negativa con ${bruto}`);
@@ -60,6 +60,23 @@ test('2027: la deducción baja 0,2 € por euro desde 18.004 € y se agota en 2
     assert.ok(c >= prev - 0.01, `la retención baja al subir a ${bruto}`);
     prev = c;
   }
+});
+
+test('2027: casos resueltos a mano, que fijan el orden de las operaciones', () => {
+  // 20.000 € en 12 pagas, indefinido y sin hijos. Cotizaciones 108,66 € al mes; reducción 1.198,62 €;
+  // base 15.497,46 €; cuota 2.042,39 − 634,38 = 1.408,01 €; el límite del 43 % (1.773,32 €) no llega a actuar
+  const s = en(2027, () => sueldoNeto({ bruto: 20000, pagas: 12 }));
+  assert.equal(s.tipoIRPF, 7.04);
+  assert.equal(Math.round(s.netoMes * 100) / 100, 1440.68);
+  // 18.004 €: cuota 1.033,53 € frente a una deducción de 1.033,58 € → 0 %; neto de 1.402,50 € en 12 pagas
+  const smi = en(2027, () => sueldoNeto({ bruto: 18004, pagas: 12 }));
+  assert.equal(smi.tipoIRPF, 0);
+  assert.equal(Math.round(smi.netoMes * 100) / 100, 1402.5);
+  // Con contrato de menos de un año sigue el mínimo del 2 % (art. 86.2 del Reglamento)
+  assert.equal(en(2027, () => sueldoNeto({ bruto: 18004, temporal: true })).tipoIRPF, 2);
+  // En el límite de la deducción no hay salto: 23.171,88, ,89 y ,90 € retienen lo mismo
+  const tipos = [23171.88, 23171.89, 23171.9].map((bruto) => en(2027, () => sueldoNeto({ bruto })).tipoIRPF);
+  assert.ok(tipos[0] === tipos[1] && tipos[1] === tipos[2]);
 });
 
 // Quita o pone la deducción en nómina de 2027 para medir su efecto

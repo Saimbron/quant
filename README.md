@@ -24,7 +24,7 @@ Web estàtica (Astro) amb set calculadores, en castellà i català:
 ```bash
 npm install
 npm run dev      # http://localhost:4321
-npm test         # 36 proves de la lògica fiscal i laboral (AEAT, ET, LGSS) i dels textos
+npm test         # 37 proves de la lògica fiscal i laboral (AEAT, ET, LGSS) i dels textos
 npm run build    # genera dist/
 ```
 
@@ -49,9 +49,16 @@ npm run build    # genera dist/
 La web aplica les regles d'un sol any, el de `DEFAULT_YEAR` a `src/lib/year.js`. Per passar-la al 2027:
 
 1. Mira a `src/lib/params.js` què hi ha a `pendiente` del 2027 i comprova al BOE si ja s'ha publicat (base màxima, taula d'autònoms, tarifa plana, algorisme de retencions de l'AEAT). Posa-hi la xifra oficial i treu-la de la llista.
-2. Prova-ho sense tocar res més: `$env:QUANT_YEAR = '2027'; npm test; npm run build` (PowerShell) i mira la web amb `npm run preview`.
+2. Prova-ho sense tocar res més: `$env:QUANT_YEAR = '2027'; npm test; npm run build` (PowerShell) i mira la web amb `npm run preview`. En acabar, `Remove-Item Env:QUANT_YEAR`: la variable es queda a la terminal i una construcció posterior sortiria amb l'any equivocat.
 3. Canvia `DEFAULT_YEAR` a 2027 i la data `updated` de `src/config.js`, afegeix una línia al registre de canvis (`src/lib/i18n.js`) i publica.
-4. Revisa la pàgina `/nomina-2027/` (`src/lib/i18n-year.js`) i l'enllaç a l'algorisme de l'AEAT de `MethodPage.astro`.
+4. Abans de publicar, revisa també el que no canvia sol:
+   - la pàgina `/nomina-2027/` (`src/lib/i18n-year.js`): l'apartat del que falta per publicar i la nota de la taula;
+   - `MethodPage.astro`: l'enllaç i la data de l'algorisme de l'AEAT (`SRC.aeat`, «versió del 10 de setembre»);
+   - la frase de fonts del 2027 a `src/lib/i18n.js` (`sources`), que diu «mentre no es publiquin»;
+   - l'escala de l'IRPF, els límits de l'article 81, la reducció per rendiments del treball i els mínims familiars, que són a `tax.js` i valen per a tots dos anys: si el 2027 en canvia algun, s'han de passar a `params.js`;
+   - les imatges per a xarxes `public/og-es.png` i `og-ca.png` (es regeneren des de `.tools/og-es.html` i `og-ca.html`), que mostren una nòmina del 2026;
+   - els llindars escrits a mà de la declaració de la renda (22.000 € i 15.876 €) a `src/lib/i18n-guide.js`;
+   - els vídeos de `src/lib/videos.js` porten l'any de les seves regles: afegeix-hi els nous del 2027.
 
 Els casos resolts a mà de `tests/tax.test.js` són del 2026 i es comproven sempre amb les regles d'aquell any; les del 2027 són a `tests/year.test.js`.
 

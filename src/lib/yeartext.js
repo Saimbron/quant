@@ -67,16 +67,30 @@ export const YEAR_VARS = {
   dedFin: d.fin ? eur(d.fin) : '',
 };
 
-// Figures whose wording depends on the language
+// Wording that depends on the language, and on whether everything for the year has been published
 const figure = eur(a.pluriactividad);
+const allOfficial = P.pendiente.length === 0;
+// Catalan elides the article before a figure that starts with "u": «a l’1,00 %», «de l’1,00 %»
+const elide = YEAR_VARS.meiAutonomo.startsWith('1');
 const LOCAL = {
   es: {
     pluriLimite: pending('pluriactividad') ? `${figure} (la cifra de ${YEAR - 1}; la de ${YEAR} aún no se ha publicado)` : `${figure} en ${YEAR}`,
+    oficiales: allOfficial ? `los parámetros oficiales de ${YEAR}` : `lo publicado para ${YEAR} y, en lo que falta por publicar, las cifras de ${YEAR - 1}`,
+    tablaProrrogada: pending('tablaAutonomos') ? `Tabla de 2025, que sigue en vigor mientras no se publique la de ${YEAR},` : `Tabla de 2025 prorrogada para ${YEAR}`,
+    alMeiAutonomo: `al ${YEAR_VARS.meiAutonomo}`,
+    delMeiAutonomo: `del ${YEAR_VARS.meiAutonomo}`,
   },
   ca: {
     pluriLimite: pending('pluriactividad') ? `${figure} (la xifra del ${YEAR - 1}; la del ${YEAR} encara no s’ha publicat)` : `${figure} el ${YEAR}`,
+    oficiales: allOfficial ? `els paràmetres oficials del ${YEAR}` : `el que s’ha publicat per al ${YEAR} i, en el que falta per publicar, les xifres del ${YEAR - 1}`,
+    tablaProrrogada: pending('tablaAutonomos') ? `Taula del 2025, que continua en vigor mentre no es publiqui la del ${YEAR},` : `Taula del 2025 prorrogada per al ${YEAR}`,
+    alMeiAutonomo: `${elide ? 'a l’' : 'al '}${YEAR_VARS.meiAutonomo}`,
+    delMeiAutonomo: `${elide ? 'de l’' : 'del '}${YEAR_VARS.meiAutonomo}`,
   },
 };
+
+// The same wording for the pages written as components
+export const yearWords = (lang) => LOCAL[lang];
 
 // Fills the year placeholders in every string of a tree of texts, leaving the other placeholders alone
 export function withYearText(tree, locale) {

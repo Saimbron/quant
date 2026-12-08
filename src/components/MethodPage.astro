@@ -7,7 +7,7 @@ import { SITE, ADS_ON } from '../config.js';
 import { absolute, withBase } from '../lib/paths.js';
 import { CHANNEL } from '../lib/videos.js';
 import { YEAR } from '../lib/year.js';
-import { YEAR_VARS, PENDING } from '../lib/yeartext.js';
+import { YEAR_VARS, PENDING, yearWords } from '../lib/yeartext.js';
 import { SS, IPREM, TARIFA_PLANA, TIPO_AUTONOMOS, BASE_MIN_SOCIETARIO, EXENCION_INDEMNIZACION, COTIZACION_PARO, DIFICIL } from '../lib/tax.js';
 interface Props { lang: 'es' | 'ca' }
 const { lang } = Astro.props;
@@ -22,6 +22,8 @@ const ssTotal = SS.comunes + SS.desempleoIndefinido + SS.fp + SS.mei;
 const link = (k: string) => withBase(ROUTES[lang][k]);
 // The AEAT publishes each year's withholding algorithm in January: until then, the previous one
 const ALG = PENDING.includes('algoritmo') ? YEAR - 1 : YEAR;
+const W = yearWords(lang);
+const tablePending = PENDING.includes('tablaAutonomos');
 // What has not been published yet for the site's year
 const PENDING_TEXT: Record<string, string[]> = {
   baseMax: ['la base máxima de cotización', 'la base màxima de cotització'],
@@ -62,7 +64,7 @@ const jsonld = [{
       <h1 class="display">{m.h1}</h1>
       {es ? (
         <>
-          <p class="prose-lead">Quantneto hace las cuentas con las normas y los parámetros oficiales de {YEAR}. Aquí explicamos de dónde sale cada cifra, qué suponemos y qué dejamos fuera, para que puedas comprobarlo.</p>
+          <p class="prose-lead">Quantneto hace las cuentas con las normas y {W.oficiales}. Aquí explicamos de dónde sale cada cifra, qué suponemos y qué dejamos fuera, para que puedas comprobarlo.</p>
 
           <h2>Quién hace Quantneto</h2>
           <p>Quantneto es un proyecto independiente de {SITE.owner}, en {SITE.city}. No vendemos productos financieros{ADS_ON ? '' : ' ni cobramos de bancos, gestorías o despachos'}, y los resultados no cambian según quién pague.{ADS_ON && ' La web se financia con anuncios de Google, que no influyen en los cálculos.'} No somos asesores: las calculadoras dan estimaciones para entender tus números, no sustituyen a un profesional.</p>
@@ -98,7 +100,7 @@ const jsonld = [{
 
           <h2><a class="link" href={link('autonomos')}>Cuota de autónomos</a></h2>
           <ul>
-            <li>Tabla de tramos de 2025 prorrogada para {YEAR}, con un tipo total del {pct(TIPO_AUTONOMOS)} (MEI incluido).</li>
+            <li>{tablePending ? `Tabla de tramos de 2025, que sigue en vigor mientras no se publique la de ${YEAR}` : `Tabla de tramos de 2025 prorrogada para ${YEAR}`}, con un tipo total del {pct(TIPO_AUTONOMOS)} (MEI incluido).</li>
             <li>Rendimiento: ingresos menos gastos, menos un 7 % de gastos genéricos (un 3 % si eres societario, con una base mínima de {eur.format(BASE_MIN_SOCIETARIO)}). Tarifa plana: {eur.format(TARIFA_PLANA)} al mes.</li>
           </ul>
 
@@ -120,7 +122,7 @@ const jsonld = [{
         </>
       ) : (
         <>
-          <p class="prose-lead">Quantneto fa els comptes amb les normes i els paràmetres oficials del {YEAR}. Aquí expliquem d’on surt cada xifra, què suposem i què deixem fora, perquè ho puguis comprovar.</p>
+          <p class="prose-lead">Quantneto fa els comptes amb les normes i {W.oficiales}. Aquí expliquem d’on surt cada xifra, què suposem i què deixem fora, perquè ho puguis comprovar.</p>
 
           <h2>Qui fa Quantneto</h2>
           <p>Quantneto és un projecte independent de {SITE.owner}, a {SITE.city}. No venem productes financers{ADS_ON ? '' : ' ni cobrem de bancs, gestories o despatxos'}, i els resultats no canvien segons qui pagui.{ADS_ON && ' El web es finança amb anuncis de Google, que no influeixen en els càlculs.'} No som assessors: les calculadores donen estimacions per entendre els teus números, no substitueixen un professional.</p>
@@ -156,7 +158,7 @@ const jsonld = [{
 
           <h2><a class="link" href={link('autonomos')}>Quota d’autònoms</a></h2>
           <ul>
-            <li>Taula de trams del 2025 prorrogada per al {YEAR}, amb un tipus total del {pct(TIPO_AUTONOMOS)} (MEI inclòs).</li>
+            <li>{tablePending ? `Taula de trams del 2025, que continua en vigor mentre no es publiqui la del ${YEAR}` : `Taula de trams del 2025 prorrogada per al ${YEAR}`}, amb un tipus total del {pct(TIPO_AUTONOMOS)} (MEI inclòs).</li>
             <li>Rendiment: ingressos menys despeses, menys un 7 % de despeses genèriques (un 3 % si ets societari, amb una base mínima de {eur.format(BASE_MIN_SOCIETARIO)}). Tarifa plana: {eur.format(TARIFA_PLANA)} al mes.</li>
           </ul>
 

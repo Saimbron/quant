@@ -1,7 +1,7 @@
 // Texts of the pages per gross salary and of their index. Figures in {braces} are filled in by the page
 // from salaryVars() and hubVars() in src/lib/salary.js. Kept out of i18n.js so the page script does not carry them.
 
-import { withYearText } from './yeartext.js';
+import { Y, withYearText } from './yeartext.js';
 
 const es = {
   skip: 'Saltar al contenido',
@@ -28,7 +28,10 @@ const es = {
     heading: ['Adónde va', 'tu sueldo'],
     labels: ['Para ti', 'IRPF', 'Seguridad Social'],
     text: 'Te quedas el {pctNeto} de tu bruto. Hacienda retiene {irpfAnual} al año y la Seguridad Social se queda {ssAnual}. Si te subieran 1.000 € brutos al año, te llegarían {sube1000} de ellos. A tu empresa le cuestas {coste}, sin contar el seguro de accidentes: tu bruto más su parte de la cotización. Puesto en días, trabajas {dias} de los 365 del año para pagar cotizaciones e IRPF.',
-    textSinIRPF: 'Con este sueldo no hay retención de IRPF, porque no supera el mínimo a partir del cual la Agencia Tributaria obliga a retener. Solo pagas la Seguridad Social: {ssAnual} al año. Si te subieran 1.000 € brutos al año, te llegarían {sube1000} de ellos. A tu empresa le cuestas {coste}, sin contar el seguro de accidentes: tu bruto más su parte de la cotización. Puesto en días, trabajas {dias} de los 365 del año para pagar cotizaciones.',
+    textSinIRPF: Y({
+      2026: 'Con este sueldo no hay retención de IRPF, porque no supera el mínimo a partir del cual la Agencia Tributaria obliga a retener.',
+      2027: 'Con este sueldo no hay retención de IRPF: o no llega al mínimo a partir del cual la Agencia Tributaria obliga a retener, o la deducción para sueldos bajos, que desde 2027 se aplica en la nómina, la deja en cero.',
+    }) + ' Solo pagas la Seguridad Social: {ssAnual} al año. Si te subieran 1.000 € brutos al año, te llegarían {sube1000} de ellos. A tu empresa le cuestas {coste}, sin contar el seguro de accidentes: tu bruto más su parte de la cotización. Puesto en días, trabajas {dias} de los 365 del año para pagar cotizaciones.',
   },
   situations: {
     heading: ['Según', 'tu situación'],
@@ -53,7 +56,7 @@ const es = {
       { key: 'comparar', term: 'Si te haces autónomo', text: 'Para quedarte el mismo neto tendrías que facturar {facturacion} al año, un {extraAuto} más que tu bruto, contando {gastosAuto} de gastos al mes.', link: 'Comparar nómina y facturas' },
     ],
   },
-  foot: 'Es una estimación con los parámetros oficiales de {year}. La retención de la nómina es igual en toda España, salvo País Vasco y Navarra; lo que pagas al final se ajusta en la declaración de la renta.',
+  foot: 'Es una estimación con {oficiales}. La retención de la nómina es igual en toda España, salvo País Vasco y Navarra; lo que pagas al final se ajusta en la declaración de la renta.',
   all: 'Ver todos los sueldos',
   method: 'Cómo calculamos',
   hub: {
@@ -96,7 +99,10 @@ const ca = {
     heading: ['On va', 'el teu sou'],
     labels: ['Per a tu', 'IRPF', 'Seguretat Social'],
     text: 'Et quedes el {pctNeto} del teu brut. Hisenda reté {irpfAnual} a l’any i la Seguretat Social es queda {ssAnual}. Si et pugessin 1.000 € bruts a l’any, te n’arribarien {sube1000}. A l’empresa li costes {coste}, sense comptar l’assegurança d’accidents: el teu brut més la seva part de la cotització. Posat en dies, treballes {dias} dels 365 de l’any per pagar cotitzacions i IRPF.',
-    textSinIRPF: 'Amb aquest sou no hi ha retenció d’IRPF, perquè no supera el mínim a partir del qual l’Agència Tributària obliga a retenir. Només pagues la Seguretat Social: {ssAnual} a l’any. Si et pugessin 1.000 € bruts a l’any, te n’arribarien {sube1000}. A l’empresa li costes {coste}, sense comptar l’assegurança d’accidents: el teu brut més la seva part de la cotització. Posat en dies, treballes {dias} dels 365 de l’any per pagar cotitzacions.',
+    textSinIRPF: Y({
+      2026: 'Amb aquest sou no hi ha retenció d’IRPF, perquè no supera el mínim a partir del qual l’Agència Tributària obliga a retenir.',
+      2027: 'Amb aquest sou no hi ha retenció d’IRPF: o no arriba al mínim a partir del qual l’Agència Tributària obliga a retenir, o la deducció per a sous baixos, que des del 2027 s’aplica a la nòmina, la deixa a zero.',
+    }) + ' Només pagues la Seguretat Social: {ssAnual} a l’any. Si et pugessin 1.000 € bruts a l’any, te n’arribarien {sube1000}. A l’empresa li costes {coste}, sense comptar l’assegurança d’accidents: el teu brut més la seva part de la cotització. Posat en dies, treballes {dias} dels 365 de l’any per pagar cotitzacions.',
   },
   situations: {
     heading: ['Segons', 'la teva situació'],
@@ -121,7 +127,7 @@ const ca = {
       { key: 'comparar', term: 'Si et fas autònom', text: 'Per quedar-te el mateix net hauries de facturar {facturacion} a l’any, un {extraAuto} més que el teu brut, comptant {gastosAuto} de despeses al mes.', link: 'Compara nòmina i factures' },
     ],
   },
-  foot: 'És una estimació amb els paràmetres oficials del {year}. La retenció de la nòmina és igual a tot Espanya, excepte al País Basc i a Navarra; el que pagues al final es regularitza a la declaració de la renda.',
+  foot: 'És una estimació amb {oficiales}. La retenció de la nòmina és igual a tot Espanya, excepte al País Basc i a Navarra; el que pagues al final es regularitza a la declaració de la renda.',
   all: 'Mira tots els sous',
   method: 'Com calculem',
   hub: {

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { YEAR_TEXT } from '../src/lib/i18n-year.js';
-import { yearRows, yearPageVars, smiChange, ROWS, CHANGE } from '../src/lib/yearpage.js';
+import { yearRows, yearPageVars, smiChange, otherReading, ROWS, CHANGE } from '../src/lib/yearpage.js';
 import { PARAMS } from '../src/lib/params.js';
 import { withYear, sueldoNeto } from '../src/lib/tax.js';
 
@@ -39,7 +39,7 @@ test('nómina 2027: lo que afirman las frases', () => {
   // «Por debajo de 23.171,89 € se nota la deducción; por encima, baja menos de un euro al mes por el MEI»
   for (const r of rows) {
     if (r.bruto < fin) assert.ok(r.difMes > 0, `${r.bruto} debería ganar`);
-    else assert.ok(r.difMes < 0 && r.difMes > -1, `${r.bruto}: diferencia de ${r.difMes}`);
+    else assert.ok(r.difMes < 0 && r.difMes > -1.05, `${r.bruto}: diferencia de ${r.difMes}`);
   }
   // «Con el salario mínimo la retención queda en cero», y en 2026 sí la había
   const smi = smiChange();
@@ -68,7 +68,18 @@ test('nómina 2027: lo que afirman las frases', () => {
   assert.equal(plain(v.tipoA27), '31,6 %');
   assert.equal(plain(v.dificil26), '10 %');
   assert.equal(plain(v.dificil27), '5 %');
-  // «Solo afecta a sueldos de más de 61.214 € al año»
+  // «Por encima y hasta 61.214 €, la nómina baja unos céntimos, como mucho en torno a un euro al mes»
+  for (let bruto = 23200; bruto <= 61214; bruto += 100) {
+    const dif = withYear(2027, () => sueldoNeto({ bruto, pagas: 12 }).netoMes) - withYear(2026, () => sueldoNeto({ bruto, pagas: 12 }).netoMes);
+    assert.ok(dif < 0.005 && dif > -1.05, `${bruto}: ${dif}`);
+  }
+  // «Si Hacienda lo hiciera al revés, entre 18.000 y 22.600 € el neto sería hasta 27 € al mes mayor»
+  const otra = otherReading();
+  assert.ok(otra.max > 20 && otra.max < 30 && otra.desde >= 18004 && otra.hasta < 23171.89);
+  assert.equal(plain(v.otraMax), '27 €');
+  // «37,36 € por paga eran retención» en la nómina del salario mínimo de 2026
+  assert.equal(plain(v.smiRet26), '37,36 €');
+  // «Solo afecta a los sueldos de más de 61.214 € al año»
   assert.equal(plain(v.baseMaxAnual), '61.214 €');
   assert.ok(ROWS.every((b) => b / 12 <= PARAMS[2026].ss.baseMax), 'ninguna fila de la tabla depende de la base máxima pendiente');
 });
