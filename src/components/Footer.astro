@@ -29,7 +29,7 @@ const updated = new Date(SITE.updated).toLocaleDateString(t.locale, { day: 'nume
   </div>
   <div class="tile tile-mail">
     <h2 style="font-size:var(--step-small);font-weight:500;color:var(--muted)">{f.write}</h2>
-    <p class="tile-links"><a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a><a class="link" href={CHANNEL.url} target="_blank" rel="noopener me">{VIDEO_TEXT[lang].footer} {CHANNEL.handle}</a></p>
+    <p class="tile-links"><a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a><a class="link" href={CHANNEL.url} target="_blank" rel="noopener me">{VIDEO_TEXT[lang].footer} {CHANNEL.handle}<span class="sr-only"> {VIDEO_TEXT[lang].newTab}</span></a></p>
   </div>
   <div class="tile tile-word" aria-hidden="true"><span data-wordmark>{[...'Quantneto'].map((ch) => <span class="ch"><span>{ch}</span></span>)}</span></div>
   <a class="tile tile-cta" href={withBase(ROUTES[lang].sueldo)}>

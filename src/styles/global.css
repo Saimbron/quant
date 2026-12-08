@@ -516,7 +516,7 @@ details.more .stepper output { background: var(--night); }
 /* ---------- Section: the channel's videos ---------- */
 .videos { padding-block: var(--section) 0; }
 .videos.is-spaced { padding-bottom: var(--section); }
-.vid-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 220px)); gap: 8px; margin-top: 48px; }
+.vid-list { display: grid; grid-template-columns: repeat(4, minmax(0, 220px)); gap: 8px; margin-top: 48px; }
 .vid { display: grid; gap: 4px; color: inherit; text-decoration: none; }
 .vid-img { position: relative; display: block; aspect-ratio: 9 / 16; margin-bottom: 8px; overflow: hidden; background: var(--night); }
 .vid-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease-soft); }
@@ -525,10 +525,11 @@ details.more .stepper output { background: var(--night); }
 .vid-play path { fill: var(--accent-ink); }
 .vid-title { font-weight: 500; line-height: 1.25; }
 .vid-meta { font-size: var(--step-small); color: var(--muted); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 0.07em; }
+.vid-year { font-size: var(--step-small); color: var(--muted); }
 .vid-channel { margin-top: 28px; }
 @media (hover: hover) and (pointer: fine) { .vid:hover .vid-img img { transform: scale(1.04); } }
 @media (max-width: 767px) {
-  .vid-list { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
+  .vid-list { grid-template-columns: repeat(2, minmax(0, 220px)); margin-top: 32px; }
 }
 
 /* ---------- Pages per salary ---------- */
