@@ -1,0 +1,157 @@
+---
+// "What changes in the payslip in 2027": the published changes, and the same salaries with each year's rules.
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Faq from './Faq.astro';
+import { T, ROUTES } from '../lib/i18n.js';
+import { YEAR_TEXT } from '../lib/i18n-year.js';
+import { YEAR_PAGE, yearRows, yearPageVars } from '../lib/yearpage.js';
+import { SALARY_HUB, salaryPath } from '../lib/salary.js';
+import { SMI } from '../lib/tax.js';
+import { makeFormat, fill } from '../lib/calcs.js';
+import { nb } from '../lib/guide.js';
+import { SITE } from '../config.js';
+import { absolute, withBase } from '../lib/paths.js';
+
+interface Props { lang: 'es' | 'ca' }
+const { lang } = Astro.props;
+const t = T[lang];
+const s = YEAR_TEXT[lang];
+const f = makeFormat(t.locale);
+const fecha = new Date(SITE.updated).toLocaleDateString(t.locale, { day: 'numeric', month: 'long', year: 'numeric' });
+const vars = { ...yearPageVars(t.locale), fecha };
+const say = (text: string) => nb(fill(text, vars));
+const rows = yearRows();
+const signed = (n: number) => (Math.abs(n) < 0.005 ? f.eur(0) : (n > 0 ? '+' : '−') + f.eur(Math.abs(n)));
+const other = lang === 'es' ? 'ca' : 'es';
+const home = withBase(ROUTES[lang].sueldo);
+const faq = s.faq.map(([q, a]) => [say(q), say(a)] as [string, string]);
+// On phones the table keeps the gross salary, both nets and the monthly difference
+const optional = [4];
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: s.crumbs[0], item: absolute(ROUTES[lang].sueldo) },
+      { '@type': 'ListItem', position: 2, name: s.crumbs[1], item: absolute(YEAR_PAGE[lang]) },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: s.title,
+    description: fill(s.description, vars),
+    inLanguage: lang,
+    dateModified: SITE.updated,
+    mainEntityOfPage: absolute(YEAR_PAGE[lang]),
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+];
+---
+<Base lang={lang} title={s.title} description={fill(s.description, vars)} path={YEAR_PAGE[lang]} alternates={YEAR_PAGE} jsonld={jsonld}>
+  <a class="skip" href="#contenido">{s.skip}</a>
+  <section class="hero sal-hero">
+    <div class="wrap">
+      <Header lang={lang} otherPath={YEAR_PAGE[other]} />
+      <div class="sal-head">
+        <nav class="sal-crumbs" aria-label={s.crumbsLabel}>
+          <a class="link" href={home}>{s.crumbs[0]}</a><span aria-hidden="true">›</span>
+          <span aria-current="page">{s.crumbs[1]}</span>
+        </nav>
+        <h1 class="display">
+          <span class="line"><span data-line style="--i:0">{s.h1[0]}</span></span>
+          <span class="line"><span data-line style="--i:1">{s.h1[1]}</span></span>
+        </h1>
+        <p class="lead" data-rise style="--i:0">{say(s.lead)}</p>
+      </div>
+    </div>
+  </section>
+
+  <main id="contenido">
+    <section class="terms sal-sec sal-first wrap" aria-labelledby="yc-h">
+      <div class="bands-head"><h2 id="yc-h" data-lines><span class="ln"><span>{s.changes.heading[0]}</span></span><span class="ln"><span>{s.changes.heading[1]}</span></span></h2></div>
+      <dl class="terms-list sal-cross">
+        {s.changes.items.map((x) => (
+          <div>
+            <dt>{say(x.term)}</dt>
+            <dd>{say(x.text)}{x.href && <>{' '}<a class="link" href={x.href} target="_blank" rel="noopener">{s.changes.source}</a></>}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="sal-sec wrap" aria-labelledby="yt-h">
+      <div class="bands-head"><h2 id="yt-h" data-lines><span class="ln"><span>{s.table.heading[0]}</span></span><span class="ln"><span>{s.table.heading[1]}</span></span></h2></div>
+      <p class="guide-intro">{s.table.intro}</p>
+      <div class="sal-table-wrap" role="region" aria-label={s.table.label} tabindex="0">
+        <table class="sal-table year-table" aria-label={s.table.label}>
+          <thead><tr>{s.table.cols.map((c, i) => <th scope="col" class={optional.includes(i) ? 'opt' : undefined}>{c}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((x) => (
+              <tr>
+                <th scope="row">{f.eur0(x.bruto)}{x.esSMI && <>{' '}<span class="sal-tag">{s.table.smi}</span></>}</th>
+                <td>{f.eur(x.antes)}</td>
+                <td>{f.eur(x.despues)}</td>
+                <td>{signed(x.difMes)}</td>
+                <td class="opt">{signed(x.difAnio)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="sal-note">{say(s.table.note)}</p>
+    </section>
+
+    <section class="sal-sec wrap" aria-labelledby="ys-h">
+      <div class="bands-head"><h2 id="ys-h" data-lines><span class="ln"><span>{s.smi.heading[0]}</span></span><span class="ln"><span>{s.smi.heading[1]}</span></span></h2></div>
+      <p class="sal-text">{say(s.smi.text)}</p>
+      <p class="sal-links"><a class="link" href={withBase(salaryPath(lang, SMI.anual))}>{s.smi.link}</a></p>
+    </section>
+
+    <section class="terms sal-sec wrap" aria-labelledby="yf-h">
+      <div class="bands-head"><h2 id="yf-h" data-lines><span class="ln"><span>{s.freelance.heading[0]}</span></span><span class="ln"><span>{s.freelance.heading[1]}</span></span></h2></div>
+      <dl class="terms-list sal-cross">
+        {s.freelance.items.map((x) => (
+          <div>
+            <dt>{say(x.term)}</dt>
+            <dd>{say(x.text)}{' '}<a class="link" href={x.href} target="_blank" rel="noopener">{s.freelance.source}</a></dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="terms sal-sec wrap" aria-labelledby="yp-h">
+      <div class="bands-head"><h2 id="yp-h" data-lines><span class="ln"><span>{s.pending.heading[0]}</span></span><span class="ln"><span>{s.pending.heading[1]}</span></span></h2></div>
+      <dl class="terms-list">
+        {s.pending.items.map((x) => (
+          <div>
+            <dt>{x.term}</dt>
+            <dd>{say(x.text)}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="sal-note">{s.pending.note}</p>
+    </section>
+
+    <Faq items={faq} heading={s.faqHeading} />
+
+    <section class="sal-sec sal-end wrap">
+      <p class="sal-text">{s.end.text}</p>
+      <a class="sal-cta" href={home}>{s.end.cta}</a>
+      <p class="sal-links"><a class="link" href={withBase(SALARY_HUB[lang])}>{s.end.all}</a> · <a class="link" href={withBase(ROUTES[lang].metodologia)}>{s.end.method}</a></p>
+    </section>
+  </main>
+
+  <Footer lang={lang} />
+  <script>
+    import { boot } from '../scripts/app.js';
+    document.addEventListener('astro:page-load', boot);
+  </script>
+</Base>

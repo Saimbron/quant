@@ -1,9 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
+import * as tax from '../src/lib/tax.js';
+import { PARAMS } from '../src/lib/params.js';
+
+// Los casos de este archivo están resueltos a mano con las reglas de 2026 (y con los ejemplos del algoritmo
+// de la AEAT de ese año), así que se comprueban siempre con ellas, sea cual sea el año de la web.
+// Lo que cambia en 2027 se prueba en year.test.js.
+const en2026 = (fn) => (...args) => tax.withYear(2026, () => fn(...args));
+const {
   sueldoNeto, retencionIRPF, cuotaAutonomo, factura, precioHora, escala, netoAutonomo, tramoAutonomo, facturacionNecesaria,
-  finiquito, mesesServicio, parseDate, prestacionParo, duracionParo, asalariadoOAutonomo, brutoDesdeNeto, DIFICIL,
-} from '../src/lib/tax.js';
+  finiquito, mesesServicio, parseDate, prestacionParo, duracionParo, asalariadoOAutonomo, brutoDesdeNeto,
+} = Object.fromEntries(Object.entries(tax).map(([name, value]) => [name, typeof value === 'function' && name !== 'withYear' ? en2026(value) : value]));
+const DIFICIL = PARAMS[2026].dificil;
 
 test('escala', () => {
   assert.equal(escala(12450), 12450 * 0.19);

@@ -4,6 +4,8 @@ import { SITE, ADS_ON } from '../config.js';
 import { withBase } from '../lib/paths.js';
 import { SALARY_TEXT } from '../lib/i18n-salary.js';
 import { SALARY_HUB } from '../lib/salary.js';
+import { YEAR_TEXT } from '../lib/i18n-year.js';
+import { YEAR_PAGE } from '../lib/yearpage.js';
 import { CHANNEL, VIDEO_TEXT } from '../lib/videos.js';
 interface Props { lang: 'es' | 'ca' }
 const { lang } = Astro.props;
@@ -14,13 +16,14 @@ const updated = new Date(SITE.updated).toLocaleDateString(t.locale, { day: 'nume
 <footer class="footer">
   <div class="tile tile-statement">
     <p>{f.statement}</p>
-    <p class="legal">© 2026 {SITE.name} · {ADS_ON ? f.rightsAds : f.rights} <a class="link" href={withBase(ROUTES[lang].metodologia)}>{f.method}</a> · <a class="link" href={withBase(ROUTES[lang].legal)}>{f.legal}</a>{ADS_ON && <> · <button type="button" class="link link-button" data-privacy-prefs>{f.privacyPrefs}</button></>}</p>
+    <p class="legal">© {new Date().getFullYear()} {SITE.name} · {ADS_ON ? f.rightsAds : f.rights} <a class="link" href={withBase(ROUTES[lang].metodologia)}>{f.method}</a> · <a class="link" href={withBase(ROUTES[lang].legal)}>{f.legal}</a>{ADS_ON && <> · <button type="button" class="link link-button" data-privacy-prefs>{f.privacyPrefs}</button></>}</p>
   </div>
   <nav class="tile tile-nav" aria-labelledby="fn-h">
     <h2 id="fn-h">{f.navTitle}</h2>
     <ul>
       {CALCS.map((k) => <li><a class="link" href={withBase(ROUTES[lang][k])}>{t.nav[k]}</a></li>)}
       <li><a class="link" href={withBase(SALARY_HUB[lang])}>{SALARY_TEXT[lang].nav}</a></li>
+      <li><a class="link" href={withBase(YEAR_PAGE[lang])}>{YEAR_TEXT[lang].nav}</a></li>
     </ul>
   </nav>
   <div class="tile tile-time">

@@ -604,6 +604,17 @@ details.more .stepper output { background: var(--night); }
   .sal-table tbody th { font-size: 1rem; }
   .sal-tag { display: block; margin-left: 0; }
 }
+/* The table of the two years has four columns of amounts: tighter on phones so the difference stays in view */
+@media (max-width: 520px) {
+  .year-table th, .year-table td { padding: 13px 6px; font-size: 0.875rem; }
+  .year-table tbody th { font-size: 0.875rem; }
+  .year-table th:first-child { padding-left: 10px; }
+}
+@media (max-width: 360px) {
+  .year-table th, .year-table td { padding: 12px 4px; font-size: 0.75rem; }
+  .year-table tbody th { font-size: 0.75rem; }
+  .year-table th:first-child { padding-left: 6px; }
+}
 
 /* ---------- Section: FAQ ---------- */
 .faq { padding-block: var(--section); }

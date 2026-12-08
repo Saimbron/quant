@@ -9,6 +9,8 @@ import { salaryIndex, salaryPath, hubVars, SALARY_HUB } from '../lib/salary.js';
 import { makeFormat, fill } from '../lib/calcs.js';
 import { nb } from '../lib/guide.js';
 import { absolute, withBase } from '../lib/paths.js';
+import { YEAR_TEXT } from '../lib/i18n-year.js';
+import { YEAR_PAGE } from '../lib/yearpage.js';
 
 interface Props { lang: 'es' | 'ca' }
 const { lang } = Astro.props;
@@ -76,6 +78,7 @@ const jsonld = [{
     <section class="sal-sec sal-end wrap">
       <p class="sal-text">{h.other}</p>
       <a class="sal-cta" href={home}>{h.cta}</a>
+      <p class="sal-links"><a class="link" href={withBase(YEAR_PAGE[lang])}>{YEAR_TEXT[lang].nav}</a></p>
     </section>
   </main>
 

@@ -4,6 +4,7 @@ import { T, CALCS, LANGS } from '../src/lib/i18n.js';
 import { GUIDE } from '../src/lib/i18n-guide.js';
 import { CASES, guideCases, guideVars } from '../src/lib/guide.js';
 import { DEFAULTS } from '../src/lib/calcs.js';
+import { YEAR_VARS } from '../src/lib/yeartext.js';
 import { sueldoNeto, finiquito, prestacionParo, cuotaAutonomo, asalariadoOAutonomo } from '../src/lib/tax.js';
 
 const names = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
@@ -122,5 +123,5 @@ test('casos resueltos: lo que afirma cada frase es verdad', () => {
   // Cifras que citan las preguntas: el ejemplo de 2.500 € y 400 € y el de 30.000 € con los gastos por defecto
   assert.deepEqual([DEFAULTS.autonomos.ingresos, DEFAULTS.autonomos.gastos], [2500, 400]);
   assert.equal(DEFAULTS.comparar.gastos, 150);
-  assert.equal(plain(guideVars('autonomos', 'es-ES').tarifaPlana), '88,64 €');
+  assert.equal(plain(guideVars('autonomos', 'es-ES').tarifaPlana), plain(YEAR_VARS.tarifaPlana));
 });

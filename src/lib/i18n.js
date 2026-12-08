@@ -1,3 +1,5 @@
+import { Y, withYearText } from './yeartext.js';
+
 export const LANGS = ['es', 'ca'];
 export const CALCS = ['sueldo', 'finiquito', 'paro', 'autonomos', 'factura', 'hora', 'comparar'];
 
@@ -35,10 +37,13 @@ const es = {
   copied: 'Enlace copiado',
   shareText: 'Mira mi cálculo en Quantneto',
   more: 'Más ajustes',
-  year: '2026',
+  year: '{year}',
   tagline: 'Las cuentas de tu sueldo, claras.',
   updated: 'Datos actualizados a',
-  sources: 'Fuentes: Orden PJC/297/2026, algoritmo de retenciones de la AEAT 2026, tablas de cotización de autónomos prorrogadas para 2026, Estatuto de los Trabajadores y Ley General de la Seguridad Social.',
+  sources: Y({
+    2026: 'Fuentes: Orden PJC/297/2026, algoritmo de retenciones de la AEAT 2026, tablas de cotización de autónomos prorrogadas para 2026, Estatuto de los Trabajadores y Ley General de la Seguridad Social.',
+    2027: 'Fuentes: Real Decreto 1013/2026 (salario mínimo), Real Decreto-ley 38/2026 (deducción en la nómina), algoritmo de retenciones de la AEAT de 2026 con el nuevo artículo 85.3 del Reglamento del IRPF, Orden PJC/297/2026 y tabla de autónomos de 2026 mientras no se publiquen las de 2027, Estatuto de los Trabajadores y Ley General de la Seguridad Social.',
+  }),
   disclaimer: 'Estimación orientativa. No sustituye el asesoramiento de un profesional ni los documentos oficiales.',
   nav: { sueldo: 'Sueldo neto', finiquito: 'Finiquito', paro: 'Paro', autonomos: 'Autónomos', factura: 'Factura', hora: 'Precio hora', comparar: 'Comparar' },
   navSub: { sueldo: 'Nómina', finiquito: 'Despido y baja', paro: 'Prestación', autonomos: 'Cuota mensual', factura: 'IVA e IRPF', hora: 'Freelance', comparar: 'Nómina o facturas' },
@@ -58,10 +63,10 @@ const es = {
     privacyPrefs: 'Preferencias de privacidad',
   },
   sueldo: {
-    title: 'Calculadora de sueldo neto 2026: de bruto a neto',
-    description: 'Calcula tu sueldo neto en 2026 desde el bruto anual o el de la nómina, o al revés, de lo que cobras al mes a tu bruto: Seguridad Social, IRPF, 12 o 14 pagas.',
-    h1: ['Sueldo neto', 'en 2026'],
-    lead: 'Pon tu sueldo como lo sepas, bruto al año, bruto al mes o lo que te llega al banco, y ve tu nómina línea a línea con el IRPF y las cotizaciones de 2026.',
+    title: 'Calculadora de sueldo neto {year}: de bruto a neto',
+    description: 'Calcula tu sueldo neto en {year} desde el bruto anual o el de la nómina, o al revés, de lo que cobras al mes a tu bruto: Seguridad Social, IRPF, 12 o 14 pagas.',
+    h1: ['Sueldo neto', 'en {year}'],
+    lead: 'Pon tu sueldo como lo sepas, bruto al año, bruto al mes o lo que te llega al banco, y ve tu nómina línea a línea con el IRPF y las cotizaciones de {year}.',
     fields: {
       entrada: 'Lo que sabes de tu sueldo',
       entradas: { anual: 'Bruto al año', mes: 'Bruto al mes', neto: 'Neto al mes' },
@@ -141,16 +146,19 @@ const es = {
     faq: [
       ['¿Qué es el sueldo neto?', 'Es lo que cobras de verdad: tu sueldo bruto menos las cotizaciones a la Seguridad Social y la retención de IRPF. En la nómina aparece como «líquido a percibir».'],
       ['¿Y si solo sé lo que cobro al mes?', 'Elige «Neto al mes» y pon lo que te llega al banco un mes normal, sin la paga extra. La calculadora busca el sueldo bruto anual que deja ese neto con tus pagas y tu situación familiar. Si tienes la nómina a mano, elige «Bruto al mes» y pon el total devengado.'],
-      ['¿Cuánto se paga a la Seguridad Social en 2026?', 'Un 6,50 % de tu base con contrato indefinido: 4,70 % de contingencias comunes, 1,55 % de desempleo, 0,10 % de formación profesional y 0,15 % de MEI. Con contrato temporal el desempleo sube al 1,60 %. La base tiene un tope de 5.101,20 € al mes; por encima, pagas una pequeña cotización de solidaridad (entre el 0,19 % y el 0,24 % del exceso).'],
-      ['¿Cómo se calcula la retención de IRPF?', 'Se aplica el algoritmo oficial de la Agencia Tributaria: al bruto se le restan las cotizaciones, 2.000 € de gastos y la reducción por rendimientos del trabajo; se aplica la escala y se descuenta tu mínimo personal y familiar. Por debajo de unos 15.876 € al año no hay retención.'],
+      ['¿Cuánto se paga a la Seguridad Social en {year}?', 'Un {ssTotal} de tu base con contrato indefinido: {ssComunes} de contingencias comunes, {ssDesempleo} de desempleo, {ssFp} de formación profesional y {ssMei} de MEI. Con contrato temporal el desempleo sube al {ssTemporal}. La base tiene un tope de {baseMaxima} al mes; por encima, pagas una pequeña cotización de solidaridad (entre el {solMin} y el {solMax} del exceso).'],
+      ['¿Cómo se calcula la retención de IRPF?', 'Se aplica el algoritmo oficial de la Agencia Tributaria: al bruto se le restan las cotizaciones, 2.000 € de gastos y la reducción por rendimientos del trabajo; se aplica la escala y se descuenta tu mínimo personal y familiar. ' + Y({
+        2026: 'Por debajo de unos 15.876 € al año no hay retención.',
+        2027: 'Por debajo de unos 15.876 € al año no hay retención. Desde 2027, además, a los sueldos de menos de {dedFin} se les resta en la nómina una deducción de hasta {dedImporte}, y con el salario mínimo ({smiAnualY}) la retención queda en cero.',
+      })],
       ['¿Es mejor cobrar en 12 o en 14 pagas?', 'Al año cobras lo mismo. Con 14 pagas cada mes es algo menor, pero en junio y diciembre recibes una paga extra sin cotización a la Seguridad Social, porque ya está prorrateada en los otros meses.'],
       ['¿Cambia la retención según la comunidad autónoma?', 'No en la nómina: la retención usa la misma escala en toda España, salvo en el País Vasco y Navarra, que tienen régimen foral. La diferencia autonómica aparece al hacer la declaración de la renta.'],
-      ['¿Es exacto este cálculo?', 'Usa los parámetros oficiales de 2026, pero es una estimación. Supone base de cotización igual al sueldo (sin las bases mínimas por categoría) y no contempla discapacidad, movilidad geográfica, pensiones compensatorias, préstamos de vivienda anteriores a 2013 ni las regularizaciones que haga tu empresa durante el año.'],
+      ['¿Es exacto este cálculo?', 'Usa los parámetros oficiales de {year}, pero es una estimación. Supone base de cotización igual al sueldo (sin las bases mínimas por categoría) y no contempla discapacidad, movilidad geográfica, pensiones compensatorias, préstamos de vivienda anteriores a 2013 ni las regularizaciones que haga tu empresa durante el año.'],
     ],
   },
   autonomos: {
-    title: 'Calculadora cuota de autónomos 2026 por tramos',
-    description: 'Calcula tu cuota de autónomos en 2026 según tus ingresos reales: tramo, base de cotización y cuota mensual con la tabla oficial prorrogada.',
+    title: 'Calculadora cuota de autónomos {year} por tramos',
+    description: 'Calcula tu cuota de autónomos en {year} según tus ingresos reales: tramo, base de cotización y cuota mensual con la tabla oficial prorrogada.',
     h1: ['Cuota de', 'autónomos'],
     lead: 'Pon lo que facturas y lo que gastas al mes. Te decimos tu tramo y lo que pagarás a la Seguridad Social.',
     fields: {
@@ -176,25 +184,25 @@ const es = {
     resultLabel: 'Cuota al mes',
     coinLegend: ['Para ti', 'Gastos', 'Cuota'],
     bands: {
-      heading: ['Los 15 tramos', 'de 2026'],
+      heading: ['Los 15 tramos', 'de {year}'],
       tabs: ['Tabla reducida', 'Tabla general'],
       cols: ['Rendimiento al mes', 'Base mínima', 'Cuota mínima'],
       yours: 'Tu tramo',
       upTo: 'Hasta',
       from: 'Más de',
-      note: 'Tabla de 2025 prorrogada para 2026 con un tipo total del 31,5 %, MEI incluido.',
+      note: 'Tabla de 2025 prorrogada para {year} con un tipo total del {tipoAutonomo}, MEI incluido.',
     },
     faq: [
-      ['¿Cuánto paga un autónomo en 2026?', 'Depende de tus rendimientos netos. Con la tabla de 2025 prorrogada y el MEI al 0,90 %, la cuota mínima va de 205,88 € al mes en el tramo más bajo a 607,35 € en el más alto.'],
+      ['¿Cuánto paga un autónomo en {year}?', 'Depende de tus rendimientos netos. Con la tabla de 2025 prorrogada y el MEI al {meiAutonomo}, la cuota mínima va de {cuotaMin} al mes en el tramo más bajo a {cuotaMax} en el más alto.'],
       ['¿Qué son los rendimientos netos?', 'Tus ingresos menos los gastos deducibles de la actividad. Sobre esa cifra se descuenta un 7 % de gastos genéricos (un 3 % si eres autónomo societario) y el resultado decide tu tramo.'],
-      ['¿Qué es la tarifa plana?', 'Una cuota reducida de 80 € al mes, que con el MEI queda en 88,64 €, durante los primeros 12 meses de alta. Se puede alargar 12 meses más si tus rendimientos no llegan al salario mínimo.'],
+      ['¿Qué es la tarifa plana?', 'Una cuota reducida de 80 € al mes, que con el MEI queda en {tarifaPlana}, durante los primeros 12 meses de alta. Se puede alargar 12 meses más si tus rendimientos no llegan al salario mínimo.'],
       ['¿Puedo cambiar de tramo durante el año?', 'Sí, hasta seis veces al año desde Import@ss. El cambio se aplica el 1 de marzo, 1 de mayo, 1 de julio, 1 de septiembre, 1 de noviembre o 1 de enero, según cuándo lo pidas.'],
       ['¿Qué pasa si elijo un tramo equivocado?', 'Al año siguiente la Seguridad Social cruza tus datos con Hacienda y regulariza: te devuelve lo que pagaste de más o te reclama la diferencia.'],
-      ['¿Qué es el MEI?', 'El Mecanismo de Equidad Intergeneracional, un recargo destinado al fondo de pensiones. En 2026 es del 0,90 % y ya está incluido en el cálculo.'],
+      ['¿Qué es el MEI?', 'El Mecanismo de Equidad Intergeneracional, un recargo destinado al fondo de pensiones. En {year} es del {meiAutonomo} y ya está incluido en el cálculo.'],
     ],
   },
   factura: {
-    title: 'Calculadora de factura con IVA e IRPF 2026',
+    title: 'Calculadora de factura con IVA e IRPF {year}',
     description: 'Calcula el total de una factura con IVA (21 %, 10 %, 4 %) y retención de IRPF (15 % o 7 %). También al revés: de lo que quieres cobrar a la base.',
     h1: ['Factura con', 'IVA e IRPF'],
     lead: 'Pon la base o lo que quieres cobrar y obtén la factura completa, con el IVA y la retención bien calculados.',
@@ -208,7 +216,7 @@ const es = {
     },
     doc: {
       title: 'Factura',
-      number: 'N.º 2026-014',
+      number: 'N.º {year}-014',
       concepto: 'Servicios profesionales',
       base: 'Base imponible',
       iva: 'IVA',
@@ -246,7 +254,7 @@ const es = {
     ],
   },
   hora: {
-    title: 'Calculadora de precio por hora para freelance 2026',
+    title: 'Calculadora de precio por hora para freelance {year}',
     description: 'Calcula cuánto cobrar por hora como autónomo o freelance para ganar el neto que quieres, con cuota de autónomos, IRPF, gastos y vacaciones.',
     h1: ['Tu precio', 'por hora'],
     lead: 'Dinos lo que quieres ganar limpio al mes. Sumamos cuota, impuestos y gastos y lo repartimos entre tus horas reales.',
@@ -299,8 +307,8 @@ const es = {
     ],
   },
   finiquito: {
-    title: 'Calculadora de finiquito e indemnización por despido 2026',
-    description: 'Calcula tu finiquito y la indemnización por despido en 2026: salario pendiente, vacaciones no disfrutadas, pagas extra y días por año trabajado según el motivo.',
+    title: 'Calculadora de finiquito e indemnización por despido {year}',
+    description: 'Calcula tu finiquito y la indemnización por despido en {year}: salario pendiente, vacaciones no disfrutadas, pagas extra y días por año trabajado según el motivo.',
     h1: ['Finiquito', 'y despido'],
     lead: 'Calcula tu finiquito: pon tu sueldo, las fechas y el motivo de la baja, y te sale línea a línea con la indemnización que te corresponde por ley.',
     fields: {
@@ -379,9 +387,9 @@ const es = {
     ],
   },
   paro: {
-    title: 'Calculadora del paro 2026: cuánto cobrarás y durante cuánto tiempo',
-    description: 'Calcula tu prestación por desempleo en 2026: base reguladora, 70 % y 60 %, topes según tus hijos y meses de paro según lo que has cotizado.',
-    h1: ['Tu paro', 'en 2026'],
+    title: 'Calculadora del paro {year}: cuánto cobrarás y durante cuánto tiempo',
+    description: 'Calcula tu prestación por desempleo en {year}: base reguladora, 70 % y 60 %, topes según tus hijos y meses de paro según lo que has cotizado.',
+    h1: ['Tu paro', 'en {year}'],
     lead: 'Calcula tu prestación por desempleo: pon tu sueldo y lo que has cotizado, y te decimos cuánto cobrarás al mes, cuánto tiempo y cuánto en total.',
     fields: {
       bruto: 'Sueldo bruto anual (últimos 6 meses)',
@@ -436,17 +444,17 @@ const es = {
       note: 'Ley General de la Seguridad Social, artículo 269. Cuentan los días cotizados en los últimos 6 años que no hayas usado para otro paro.',
     },
     faq: [
-      ['¿Cuánto se cobra de paro en 2026?', 'El 70 % de tu base reguladora los primeros 180 días y el 60 % a partir del día 181. Con un máximo de 1.225 € al mes sin hijos, 1.400 € con uno y 1.575 € con dos o más, y un mínimo de 560 € sin hijos y 749 € con hijos.'],
+      ['¿Cuánto se cobra de paro en {year}?', 'El 70 % de tu base reguladora los primeros 180 días y el 60 % a partir del día 181. Con un máximo de {paroMax0} al mes sin hijos, {paroMax1} con uno y {paroMax2} con dos o más, y un mínimo de {paroMin0} sin hijos y {paroMin1} con hijos.'],
       ['¿Cuánto tiempo dura el paro?', 'Depende de lo que hayas cotizado en los últimos seis años: con 12 meses cotizados te corresponden 4 meses de paro, y cada 6 meses más suman 2 meses, hasta un máximo de 24 meses con 6 años cotizados.'],
-      ['¿Qué es la base reguladora?', 'La media de tus bases de cotización por desempleo de los últimos 180 días, sin contar las horas extra. Con un sueldo estable, es tu sueldo bruto anual dividido entre 12, con un tope de 5.101,20 € al mes.'],
-      ['¿Qué se descuenta del paro?', 'El SEPE paga tu cotización a la Seguridad Social y te descuenta la parte del trabajador: un 4,85 % de la base (4,70 % de contingencias comunes y 0,15 % de MEI). Además, puede retener IRPF si tus ingresos del año lo requieren.'],
+      ['¿Qué es la base reguladora?', 'La media de tus bases de cotización por desempleo de los últimos 180 días, sin contar las horas extra. Con un sueldo estable, es tu sueldo bruto anual dividido entre 12, con un tope de {baseMaxima} al mes.'],
+      ['¿Qué se descuenta del paro?', 'El SEPE paga tu cotización a la Seguridad Social y te descuenta la parte del trabajador: un {ssParo} de la base ({ssComunes} de contingencias comunes y {ssMei} de MEI). Además, puede retener IRPF si tus ingresos del año lo requieren.'],
       ['¿Quién tiene derecho al paro?', 'Quien pierde el empleo sin quererlo (despido, fin de contrato o ERE) y ha cotizado al menos 360 días en los últimos seis años. Si te vas por voluntad propia, no hay prestación. Hay que inscribirse como demandante de empleo y pedirla en los 15 días hábiles siguientes.'],
       ['¿Es exacto este cálculo?', 'Es una estimación para jornada completa. Con jornada parcial, los topes bajan en proporción a las horas. Tampoco tiene en cuenta los subsidios ni los cambios de sueldo de los últimos seis meses.'],
     ],
   },
   comparar: {
-    title: 'Asalariado o autónomo: cuánto facturar para ganar lo mismo (2026)',
-    description: 'Compara tu sueldo con trabajar como autónomo: cuánto tendrías que facturar al año para quedarte el mismo neto, con cuota, IRPF y gastos de 2026.',
+    title: 'Asalariado o autónomo: cuánto facturar para ganar lo mismo ({year})',
+    description: 'Compara tu sueldo con trabajar como autónomo: cuánto tendrías que facturar al año para quedarte el mismo neto, con cuota, IRPF y gastos de {year}.',
     h1: ['¿Nómina o', 'facturas?'],
     lead: 'Calcula cuánto tendrías que facturar como autónomo para quedarte con el mismo dinero limpio que con tu sueldo.',
     fields: {
@@ -498,8 +506,8 @@ const es = {
     },
     faq: [
       ['¿Cuánto tengo que facturar como autónomo para ganar lo mismo que con mi sueldo?', 'Más que tu sueldo bruto, porque como autónomo pagas toda la cotización, el IRPF y tus gastos. Con 30.000 € brutos y 150 € de gastos al mes, tendrías que facturar {factNormal} al año para quedarte el mismo neto. La calculadora lo hace con tus cifras.'],
-      ['¿Qué es el coste para la empresa?', 'Lo que paga la empresa por tenerte en nómina: tu sueldo bruto más su parte de la cotización, un 30,65 % de tu base en 2026 (contingencias comunes, desempleo, FOGASA, formación y MEI). No incluye el seguro de accidentes, que depende de la actividad.'],
-      ['¿Por qué no basta con facturar lo mismo que mi bruto?', 'Porque en nómina la empresa paga su parte de la Seguridad Social y tú solo la tuya, un 6,50 %. Como autónomo pagas la cuota entera, que en 2026 va de unos 200 € a más de 600 € al mes.'],
+      ['¿Qué es el coste para la empresa?', 'Lo que paga la empresa por tenerte en nómina: tu sueldo bruto más su parte de la cotización, un {ssEmpresa} de tu base en {year} (contingencias comunes, desempleo, FOGASA, formación y MEI). No incluye el seguro de accidentes, que depende de la actividad.'],
+      ['¿Por qué no basta con facturar lo mismo que mi bruto?', 'Porque en nómina la empresa paga su parte de la Seguridad Social y tú solo la tuya, un {ssTotal}. Como autónomo pagas la cuota entera, que en {year} va de unos 200 € a más de 600 € al mes.'],
       ['¿Y las vacaciones?', 'Como asalariado cobras 30 días de vacaciones y los festivos. Como autónomo, si paras un mes no facturas. Por eso conviene repartir la facturación necesaria entre once meses, no entre doce.'],
       ['¿Es exacto?', 'Es una estimación: el sueldo con contrato indefinido, 14 pagas y sin hijos; el autónomo en estimación directa simplificada, con la escala general de IRPF y sin deducciones. Sirve para comparar una oferta, no para hacer la declaración.'],
     ],
@@ -513,7 +521,7 @@ const es = {
       { year: '1959', img: 'mecanografas-1959', pos: '60% 50%', alt: 'Fotografía en blanco y negro de una sala de mecanógrafas con varias mujeres trabajando en máquinas de escribir.', text: 'La sala de mecanógrafas de la oficina central de los ferrocarriles de Nueva Zelanda.', credit: 'Archives New Zealand, CC BY 2.0, Flickr', href: 'https://www.flickr.com/photos/35759981@N08/25557790294' },
       { year: 'Años 60', video: 'olivetti-dora', text: 'Una Olivetti Dora, máquina de escribir portátil de los años sesenta.', credit: 'Erik Pålsson, CC BY 3.0, Wikimedia Commons', href: 'https://commons.wikimedia.org/wiki/File:Olivetti_Dora_portable_typewriter.webm' },
     ],
-    now: { year: '2026', text: 'Tú, en diez segundos y sin libro de cuentas.', cta: 'Hacer la cuenta' },
+    now: { year: '{year}', text: 'Tú, en diez segundos y sin libro de cuentas.', cta: 'Hacer la cuenta' },
   },
   legal: {
     title: 'Aviso legal y privacidad',
@@ -521,11 +529,13 @@ const es = {
   },
   method: {
     title: 'Cómo calculamos: metodología y fuentes',
-    description: 'Qué normas, parámetros de 2026 y supuestos usa cada calculadora de Quantneto, quién la hace y cómo comprobamos que las cuentas salen bien.',
+    description: 'Qué normas, parámetros de {year} y supuestos usa cada calculadora de Quantneto, quién la hace y cómo comprobamos que las cuentas salen bien.',
     h1: 'Cómo calculamos',
     link: 'Cómo calculamos',
     changelog: 'Registro de cambios',
     changes: [
+      ['2026-12-08', 'Nueva página con lo que cambia en la nómina de 2027: salario mínimo, deducción en la nómina y MEI, con el neto de cada sueldo en los dos años.'],
+      ['2026-12-08', 'Cada calculadora enlaza los vídeos de nuestro canal de YouTube que explican sus cuentas.'],
       ['2026-12-01', 'Nueva tabla de sueldos: una página para 47 sueldos brutos, de 15.000 a 100.000 €, con la nómina en 12 y 14 pagas, cómo cambia con hijos y lo que cuesta a la empresa.'],
       ['2026-12-01', 'Los gastos de difícil justificación del autónomo pasan del 5 % al 10 %, con un máximo de 3.000 €, como fija para 2026 el Real Decreto-ley 43/2026, pendiente de convalidación. Cambian el precio por hora y la comparación entre asalariado y autónomo.'],
       ['2026-12-01', 'La indemnización por fin de contrato temporal deja de mostrarse como exenta de IRPF: la exención solo cubre el despido.'],
@@ -553,10 +563,13 @@ const ca = {
   copied: 'Enllaç copiat',
   shareText: 'Mira el meu càlcul a Quantneto',
   more: 'Més ajustos',
-  year: '2026',
+  year: '{year}',
   tagline: 'Els comptes del teu sou, clars.',
   updated: 'Dades actualitzades a',
-  sources: 'Fonts: Ordre PJC/297/2026, algorisme de retencions de l’AEAT 2026, taules de cotització d’autònoms prorrogades per al 2026, Estatut dels Treballadors i Llei General de la Seguretat Social.',
+  sources: Y({
+    2026: 'Fonts: Ordre PJC/297/2026, algorisme de retencions de l’AEAT 2026, taules de cotització d’autònoms prorrogades per al 2026, Estatut dels Treballadors i Llei General de la Seguretat Social.',
+    2027: 'Fonts: Reial decret 1013/2026 (salari mínim), Reial decret llei 38/2026 (deducció a la nòmina), algorisme de retencions de l’AEAT del 2026 amb el nou article 85.3 del Reglament de l’IRPF, Ordre PJC/297/2026 i taula d’autònoms del 2026 mentre no es publiquin les del 2027, Estatut dels Treballadors i Llei General de la Seguretat Social.',
+  }),
   disclaimer: 'Estimació orientativa. No substitueix l’assessorament d’un professional ni els documents oficials.',
   nav: { sueldo: 'Sou net', finiquito: 'Quitança', paro: 'Atur', autonomos: 'Autònoms', factura: 'Factura', hora: 'Preu hora', comparar: 'Comparar' },
   navSub: { sueldo: 'Nòmina', finiquito: 'Acomiadament i baixa', paro: 'Prestació', autonomos: 'Quota mensual', factura: 'IVA i IRPF', hora: 'Freelance', comparar: 'Nòmina o factures' },
@@ -576,10 +589,10 @@ const ca = {
     privacyPrefs: 'Preferències de privacitat',
   },
   sueldo: {
-    title: 'Calculadora de sou net 2026: de brut a net',
-    description: 'Calcula el teu sou net el 2026 des del brut anual o el de la nòmina, o a l’inrevés, del que cobres al mes al teu brut: Seguretat Social, IRPF, 12 o 14 pagues.',
-    h1: ['Sou net', 'el 2026'],
-    lead: 'Posa el teu sou com el sàpigues, brut a l’any, brut al mes o el que t’arriba al banc, i mira la nòmina línia a línia amb l’IRPF i les cotitzacions del 2026.',
+    title: 'Calculadora de sou net {year}: de brut a net',
+    description: 'Calcula el teu sou net el {year} des del brut anual o el de la nòmina, o a l’inrevés, del que cobres al mes al teu brut: Seguretat Social, IRPF, 12 o 14 pagues.',
+    h1: ['Sou net', 'el {year}'],
+    lead: 'Posa el teu sou com el sàpigues, brut a l’any, brut al mes o el que t’arriba al banc, i mira la nòmina línia a línia amb l’IRPF i les cotitzacions del {year}.',
     fields: {
       entrada: 'El que saps del teu sou',
       entradas: { anual: 'Brut a l’any', mes: 'Brut al mes', neto: 'Net al mes' },
@@ -659,16 +672,19 @@ const ca = {
     faq: [
       ['Què és el sou net?', 'És el que cobres de veritat: el sou brut menys les cotitzacions a la Seguretat Social i la retenció d’IRPF. A la nòmina hi surt com a «líquid a percebre».'],
       ['I si només sé el que cobro al mes?', 'Tria «Net al mes» i posa el que t’arriba al banc un mes normal, sense la paga extra. La calculadora busca el sou brut anual que deixa aquest net amb les teves pagues i la teva situació familiar. Si tens la nòmina a mà, tria «Brut al mes» i posa el total meritat.'],
-      ['Quant es paga a la Seguretat Social el 2026?', 'Un 6,50 % de la base amb contracte indefinit: 4,70 % de contingències comunes, 1,55 % d’atur, 0,10 % de formació professional i 0,15 % de MEI. Amb contracte temporal l’atur puja a l’1,60 %. La base té un límit de 5.101,20 € al mes; per sobre, pagues una petita cotització de solidaritat (entre el 0,19 % i el 0,24 % de l’excés).'],
-      ['Com es calcula la retenció d’IRPF?', 'S’aplica l’algorisme oficial de l’Agència Tributària: al brut se li resten les cotitzacions, 2.000 € de despeses i la reducció per rendiments del treball; s’aplica l’escala i es descompta el mínim personal i familiar. Per sota d’uns 15.876 € l’any no hi ha retenció.'],
+      ['Quant es paga a la Seguretat Social el {year}?', 'Un {ssTotal} de la base amb contracte indefinit: {ssComunes} de contingències comunes, {ssDesempleo} d’atur, {ssFp} de formació professional i {ssMei} de MEI. Amb contracte temporal l’atur puja a l’{ssTemporal}. La base té un límit de {baseMaxima} al mes; per sobre, pagues una petita cotització de solidaritat (entre el {solMin} i el {solMax} de l’excés).'],
+      ['Com es calcula la retenció d’IRPF?', 'S’aplica l’algorisme oficial de l’Agència Tributària: al brut se li resten les cotitzacions, 2.000 € de despeses i la reducció per rendiments del treball; s’aplica l’escala i es descompta el mínim personal i familiar. ' + Y({
+        2026: 'Per sota d’uns 15.876 € l’any no hi ha retenció.',
+        2027: 'Per sota d’uns 15.876 € l’any no hi ha retenció. Des del 2027, a més, als sous de menys de {dedFin} se’ls resta a la nòmina una deducció de fins a {dedImporte}, i amb el salari mínim ({smiAnualY}) la retenció queda en zero.',
+      })],
       ['És millor cobrar en 12 o en 14 pagues?', 'A l’any cobres el mateix. Amb 14 pagues cada mes és una mica menys, però al juny i al desembre reps una paga extra sense cotització a la Seguretat Social, perquè ja està prorratejada en els altres mesos.'],
       ['Canvia la retenció segons la comunitat autònoma?', 'No a la nòmina: la retenció fa servir la mateixa escala a tot Espanya, excepte al País Basc i a Navarra, que tenen règim foral. La diferència autonòmica apareix quan fas la declaració de la renda.'],
-      ['És exacte aquest càlcul?', 'Fa servir els paràmetres oficials del 2026, però és una estimació. Suposa una base de cotització igual al sou (sense les bases mínimes per categoria) i no té en compte discapacitat, mobilitat geogràfica, pensions compensatòries, préstecs d’habitatge anteriors al 2013 ni les regularitzacions que faci la teva empresa durant l’any.'],
+      ['És exacte aquest càlcul?', 'Fa servir els paràmetres oficials del {year}, però és una estimació. Suposa una base de cotització igual al sou (sense les bases mínimes per categoria) i no té en compte discapacitat, mobilitat geogràfica, pensions compensatòries, préstecs d’habitatge anteriors al 2013 ni les regularitzacions que faci la teva empresa durant l’any.'],
     ],
   },
   autonomos: {
-    title: 'Calculadora quota d’autònoms 2026 per trams',
-    description: 'Calcula la teva quota d’autònoms el 2026 segons els ingressos reals: tram, base de cotització i quota mensual amb la taula oficial prorrogada.',
+    title: 'Calculadora quota d’autònoms {year} per trams',
+    description: 'Calcula la teva quota d’autònoms el {year} segons els ingressos reals: tram, base de cotització i quota mensual amb la taula oficial prorrogada.',
     h1: ['Quota', 'd’autònoms'],
     lead: 'Posa el que factures i el que gastes al mes. Et diem el tram i el que pagaràs a la Seguretat Social.',
     fields: {
@@ -694,25 +710,25 @@ const ca = {
     resultLabel: 'Quota al mes',
     coinLegend: ['Per a tu', 'Despeses', 'Quota'],
     bands: {
-      heading: ['Els 15 trams', 'del 2026'],
+      heading: ['Els 15 trams', 'del {year}'],
       tabs: ['Taula reduïda', 'Taula general'],
       cols: ['Rendiment al mes', 'Base mínima', 'Quota mínima'],
       yours: 'El teu tram',
       upTo: 'Fins a',
       from: 'Més de',
-      note: 'Taula del 2025 prorrogada per al 2026 amb un tipus total del 31,5 %, MEI inclòs.',
+      note: 'Taula del 2025 prorrogada per al {year} amb un tipus total del {tipoAutonomo}, MEI inclòs.',
     },
     faq: [
-      ['Quant paga un autònom el 2026?', 'Depèn dels rendiments nets. Amb la taula del 2025 prorrogada i el MEI al 0,90 %, la quota mínima va de 205,88 € al mes en el tram més baix a 607,35 € en el més alt.'],
+      ['Quant paga un autònom el {year}?', 'Depèn dels rendiments nets. Amb la taula del 2025 prorrogada i el MEI al {meiAutonomo}, la quota mínima va de {cuotaMin} al mes en el tram més baix a {cuotaMax} en el més alt.'],
       ['Què són els rendiments nets?', 'Els ingressos menys les despeses deduïbles de l’activitat. Sobre aquesta xifra es descompta un 7 % de despeses genèriques (un 3 % si ets autònom societari) i el resultat decideix el tram.'],
-      ['Què és la tarifa plana?', 'Una quota reduïda de 80 € al mes, que amb el MEI queda en 88,64 €, durant els primers 12 mesos d’alta. Es pot allargar 12 mesos més si els rendiments no arriben al salari mínim.'],
+      ['Què és la tarifa plana?', 'Una quota reduïda de 80 € al mes, que amb el MEI queda en {tarifaPlana}, durant els primers 12 mesos d’alta. Es pot allargar 12 mesos més si els rendiments no arriben al salari mínim.'],
       ['Puc canviar de tram durant l’any?', 'Sí, fins a sis vegades l’any des d’Import@ss. El canvi s’aplica l’1 de març, l’1 de maig, l’1 de juliol, l’1 de setembre, l’1 de novembre o l’1 de gener, segons quan el demanis.'],
       ['Què passa si trio un tram equivocat?', 'L’any següent la Seguretat Social creua les dades amb Hisenda i regularitza: et retorna el que has pagat de més o et reclama la diferència.'],
-      ['Què és el MEI?', 'El Mecanisme d’Equitat Intergeneracional, un recàrrec destinat al fons de pensions. El 2026 és del 0,90 % i ja està inclòs en el càlcul.'],
+      ['Què és el MEI?', 'El Mecanisme d’Equitat Intergeneracional, un recàrrec destinat al fons de pensions. El {year} és del {meiAutonomo} i ja està inclòs en el càlcul.'],
     ],
   },
   factura: {
-    title: 'Calculadora de factura amb IVA i IRPF 2026',
+    title: 'Calculadora de factura amb IVA i IRPF {year}',
     description: 'Calcula el total d’una factura amb IVA (21 %, 10 %, 4 %) i retenció d’IRPF (15 % o 7 %). També a l’inrevés: del que vols cobrar a la base.',
     h1: ['Factura amb', 'IVA i IRPF'],
     lead: 'Posa la base o el que vols cobrar i obtén la factura completa, amb l’IVA i la retenció ben calculats.',
@@ -726,7 +742,7 @@ const ca = {
     },
     doc: {
       title: 'Factura',
-      number: 'Núm. 2026-014',
+      number: 'Núm. {year}-014',
       concepto: 'Serveis professionals',
       base: 'Base imposable',
       iva: 'IVA',
@@ -764,7 +780,7 @@ const ca = {
     ],
   },
   hora: {
-    title: 'Calculadora de preu per hora per a freelance 2026',
+    title: 'Calculadora de preu per hora per a freelance {year}',
     description: 'Calcula quant cobrar per hora com a autònom o freelance per guanyar el net que vols, amb quota d’autònoms, IRPF, despeses i vacances.',
     h1: ['El teu preu', 'per hora'],
     lead: 'Digues-nos què vols guanyar net al mes. Hi sumem quota, impostos i despeses i ho repartim entre les teves hores reals.',
@@ -817,8 +833,8 @@ const ca = {
     ],
   },
   finiquito: {
-    title: 'Calculadora de quitança (finiquito) i indemnització per acomiadament 2026',
-    description: 'Calcula la quitança i la indemnització per acomiadament el 2026: salari pendent, vacances no gaudides, pagues extra i dies per any treballat segons el motiu.',
+    title: 'Calculadora de quitança (finiquito) i indemnització per acomiadament {year}',
+    description: 'Calcula la quitança i la indemnització per acomiadament el {year}: salari pendent, vacances no gaudides, pagues extra i dies per any treballat segons el motiu.',
     h1: ['Quitança', 'i comiat'],
     lead: 'Calcula la teva quitança: posa el sou, les dates i el motiu de la baixa, i et surt línia a línia amb la indemnització que et correspon per llei.',
     fields: {
@@ -897,9 +913,9 @@ const ca = {
     ],
   },
   paro: {
-    title: 'Calculadora de l’atur 2026: quant cobraràs i durant quant de temps',
-    description: 'Calcula la prestació d’atur el 2026: base reguladora, 70 % i 60 %, límits segons els fills i mesos d’atur segons el que has cotitzat.',
-    h1: ['L’atur', 'el 2026'],
+    title: 'Calculadora de l’atur {year}: quant cobraràs i durant quant de temps',
+    description: 'Calcula la prestació d’atur el {year}: base reguladora, 70 % i 60 %, límits segons els fills i mesos d’atur segons el que has cotitzat.',
+    h1: ['L’atur', 'el {year}'],
     lead: 'Calcula la prestació d’atur: posa el teu sou i el que has cotitzat, i et diem quant cobraràs al mes, quant de temps i quant en total.',
     fields: {
       bruto: 'Sou brut anual (últims 6 mesos)',
@@ -954,17 +970,17 @@ const ca = {
       note: 'Llei General de la Seguretat Social, article 269. Compten els dies cotitzats en els últims 6 anys que no hagis fet servir per a un altre atur.',
     },
     faq: [
-      ['Quant es cobra d’atur el 2026?', 'El 70 % de la base reguladora els primers 180 dies i el 60 % a partir del dia 181. Amb un màxim de 1.225 € al mes sense fills, 1.400 € amb un i 1.575 € amb dos o més, i un mínim de 560 € sense fills i 749 € amb fills.'],
+      ['Quant es cobra d’atur el {year}?', 'El 70 % de la base reguladora els primers 180 dies i el 60 % a partir del dia 181. Amb un màxim de {paroMax0} al mes sense fills, {paroMax1} amb un i {paroMax2} amb dos o més, i un mínim de {paroMin0} sense fills i {paroMin1} amb fills.'],
       ['Quant de temps dura l’atur?', 'Depèn del que hagis cotitzat en els últims sis anys: amb 12 mesos cotitzats et corresponen 4 mesos d’atur, i cada 6 mesos més en sumen 2, fins a un màxim de 24 mesos amb 6 anys cotitzats.'],
-      ['Què és la base reguladora?', 'La mitjana de les bases de cotització per atur dels últims 180 dies, sense comptar les hores extra. Amb un sou estable, és el sou brut anual dividit entre 12, amb un límit de 5.101,20 € al mes.'],
-      ['Què es descompta de l’atur?', 'El SEPE paga la teva cotització a la Seguretat Social i et descompta la part del treballador: un 4,85 % de la base (4,70 % de contingències comunes i 0,15 % de MEI). A més, pot retenir IRPF si els teus ingressos de l’any ho requereixen.'],
+      ['Què és la base reguladora?', 'La mitjana de les bases de cotització per atur dels últims 180 dies, sense comptar les hores extra. Amb un sou estable, és el sou brut anual dividit entre 12, amb un límit de {baseMaxima} al mes.'],
+      ['Què es descompta de l’atur?', 'El SEPE paga la teva cotització a la Seguretat Social i et descompta la part del treballador: un {ssParo} de la base ({ssComunes} de contingències comunes i {ssMei} de MEI). A més, pot retenir IRPF si els teus ingressos de l’any ho requereixen.'],
       ['Qui té dret a l’atur?', 'Qui perd la feina sense voler-ho (acomiadament, fi de contracte o ERO) i ha cotitzat almenys 360 dies en els últims sis anys. Si te’n vas per voluntat pròpia, no hi ha prestació. T’has d’inscriure com a demandant d’ocupació i demanar-la en els 15 dies hàbils següents.'],
       ['És exacte aquest càlcul?', 'És una estimació per a jornada completa. Amb jornada parcial, els límits baixen en proporció a les hores. Tampoc no té en compte els subsidis ni els canvis de sou dels últims sis mesos.'],
     ],
   },
   comparar: {
-    title: 'Assalariat o autònom: quant facturar per guanyar el mateix (2026)',
-    description: 'Compara el teu sou amb treballar com a autònom: quant hauries de facturar l’any per quedar-te el mateix net, amb quota, IRPF i despeses del 2026.',
+    title: 'Assalariat o autònom: quant facturar per guanyar el mateix ({year})',
+    description: 'Compara el teu sou amb treballar com a autònom: quant hauries de facturar l’any per quedar-te el mateix net, amb quota, IRPF i despeses del {year}.',
     h1: ['Nòmina o', 'factures?'],
     lead: 'Calcula quant hauries de facturar com a autònom per quedar-te els mateixos diners nets que amb el teu sou.',
     fields: {
@@ -1016,8 +1032,8 @@ const ca = {
     },
     faq: [
       ['Quant he de facturar com a autònom per guanyar el mateix que amb el meu sou?', 'Més que el teu sou brut, perquè com a autònom pagues tota la cotització, l’IRPF i les despeses. Amb 30.000 € bruts i 150 € de despeses al mes, hauries de facturar {factNormal} l’any per quedar-te el mateix net. La calculadora ho fa amb les teves xifres.'],
-      ['Què és el cost per a l’empresa?', 'El que paga l’empresa per tenir-te en nòmina: el teu sou brut més la seva part de la cotització, un 30,65 % de la base el 2026 (contingències comunes, atur, FOGASA, formació i MEI). No inclou l’assegurança d’accidents, que depèn de l’activitat.'],
-      ['Per què no n’hi ha prou amb facturar el mateix que el meu brut?', 'Perquè en nòmina l’empresa paga la seva part de la Seguretat Social i tu només la teva, un 6,50 %. Com a autònom pagues la quota sencera, que el 2026 va d’uns 200 € a més de 600 € al mes.'],
+      ['Què és el cost per a l’empresa?', 'El que paga l’empresa per tenir-te en nòmina: el teu sou brut més la seva part de la cotització, un {ssEmpresa} de la base el {year} (contingències comunes, atur, FOGASA, formació i MEI). No inclou l’assegurança d’accidents, que depèn de l’activitat.'],
+      ['Per què no n’hi ha prou amb facturar el mateix que el meu brut?', 'Perquè en nòmina l’empresa paga la seva part de la Seguretat Social i tu només la teva, un {ssTotal}. Com a autònom pagues la quota sencera, que el {year} va d’uns 200 € a més de 600 € al mes.'],
       ['I les vacances?', 'Com a assalariat cobres 30 dies de vacances i els festius. Com a autònom, si pares un mes no factures. Per això convé repartir la facturació necessària entre onze mesos, no entre dotze.'],
       ['És exacte?', 'És una estimació: el sou amb contracte indefinit, 14 pagues i sense fills; l’autònom en estimació directa simplificada, amb l’escala general d’IRPF i sense deduccions. Serveix per comparar una oferta, no per fer la declaració.'],
     ],
@@ -1031,7 +1047,7 @@ const ca = {
       { year: '1959', img: 'mecanografas-1959', pos: '60% 50%', alt: 'Fotografia en blanc i negre d’una sala de mecanògrafes amb diverses dones treballant amb màquines d’escriure.', text: 'La sala de mecanògrafes de l’oficina central dels ferrocarrils de Nova Zelanda.', credit: 'Archives New Zealand, CC BY 2.0, Flickr', href: 'https://www.flickr.com/photos/35759981@N08/25557790294' },
       { year: 'Anys 60', video: 'olivetti-dora', text: 'Una Olivetti Dora, màquina d’escriure portàtil dels anys seixanta.', credit: 'Erik Pålsson, CC BY 3.0, Wikimedia Commons', href: 'https://commons.wikimedia.org/wiki/File:Olivetti_Dora_portable_typewriter.webm' },
     ],
-    now: { year: '2026', text: 'Tu, en deu segons i sense llibre de comptes.', cta: 'Fes el compte' },
+    now: { year: '{year}', text: 'Tu, en deu segons i sense llibre de comptes.', cta: 'Fes el compte' },
   },
   legal: {
     title: 'Avís legal i privacitat',
@@ -1039,11 +1055,13 @@ const ca = {
   },
   method: {
     title: 'Com calculem: metodologia i fonts',
-    description: 'Quines normes, paràmetres del 2026 i supòsits fa servir cada calculadora de Quantneto, qui la fa i com comprovem que els comptes surten bé.',
+    description: 'Quines normes, paràmetres del {year} i supòsits fa servir cada calculadora de Quantneto, qui la fa i com comprovem que els comptes surten bé.',
     h1: 'Com calculem',
     link: 'Com calculem',
     changelog: 'Registre de canvis',
     changes: [
+      ['2026-12-08', 'Nova pàgina amb el que canvia a la nòmina del 2027: salari mínim, deducció a la nòmina i MEI, amb el net de cada sou tots dos anys.'],
+      ['2026-12-08', 'Cada calculadora enllaça els vídeos del nostre canal de YouTube que n’expliquen els comptes.'],
       ['2026-12-01', 'Nova taula de sous: una pàgina per a 47 sous bruts, de 15.000 a 100.000 €, amb la nòmina en 12 i 14 pagues, com canvia amb fills i el que costa a l’empresa.'],
       ['2026-12-01', 'Les despeses de difícil justificació de l’autònom passen del 5 % al 10 %, amb un màxim de 3.000 €, com fixa per al 2026 el Reial decret llei 43/2026, pendent de convalidació. Canvien el preu per hora i la comparació entre assalariat i autònom.'],
       ['2026-12-01', 'La indemnització per fi de contracte temporal deixa de mostrar-se com a exempta d’IRPF: l’exempció només cobreix l’acomiadament.'],
@@ -1064,4 +1082,4 @@ const ca = {
 
 // Worked examples, vocabulary and the questions added with them live in i18n-guide.js. They are kept out
 // of T on purpose: the page script imports T, and those texts are already in the HTML.
-export const T = { es, ca };
+export const T = { es: withYearText(es, 'es'), ca: withYearText(ca, 'ca') };

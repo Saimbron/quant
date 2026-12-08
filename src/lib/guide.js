@@ -3,6 +3,7 @@
 // so the examples cannot disagree with them and they follow the yearly parameter update.
 import { compute, makeFormat, DEFAULTS } from './calcs.js';
 import { sueldoNeto, cuotaAutonomo, factura, asalariadoOAutonomo, SS, IPREM, SMI, TIPO_AUTONOMOS, TARIFA_PLANA, TRAMOS_AUTONOMOS, COTIZACION_PARO } from './tax.js';
+import { YEAR } from './year.js';
 
 // Three cases per calculator, as changes over that calculator's defaults
 export const CASES = {
@@ -12,9 +13,9 @@ export const CASES = {
     { bruto: 45000, pagas: 12 },
   ],
   finiquito: [
-    { bruto: 24000, alta: '2023-09-01', baja: '2026-06-15', motivo: 'voluntaria', pagas: 14, vacaciones: 10 },
-    { bruto: 30000, alta: '2019-02-01', baja: '2026-03-31', motivo: 'objetivo', pagas: 12, vacaciones: 5 },
-    { bruto: 36000, alta: '2008-05-01', baja: '2026-09-30', motivo: 'improcedente', pagas: 14, vacaciones: 20 },
+    { bruto: 24000, alta: '2023-09-01', baja: `${YEAR}-06-15`, motivo: 'voluntaria', pagas: 14, vacaciones: 10 },
+    { bruto: 30000, alta: '2019-02-01', baja: `${YEAR}-03-31`, motivo: 'objetivo', pagas: 12, vacaciones: 5 },
+    { bruto: 36000, alta: '2008-05-01', baja: `${YEAR}-09-30`, motivo: 'improcedente', pagas: 14, vacaciones: 20 },
   ],
   paro: [
     { bruto: 18000, meses: 12, hijos: 0 },

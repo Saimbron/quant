@@ -1,9 +1,10 @@
 import { sueldoNeto, brutoDesdeNeto, cuotaAutonomo, factura, precioHora, finiquito, prestacionParo, asalariadoOAutonomo, TIPO_AUTONOMOS } from './tax.js';
+import { YEAR } from './year.js';
 import { T } from './i18n.js';
 
 export const DEFAULTS = {
   sueldo: { entrada: 'anual', bruto: 30000, pagas: 14, contrato: 'indefinido', hijos: 0, menores3: 0, compartidos: true, situacion: 3 },
-  finiquito: { bruto: 28000, alta: '2021-03-01', baja: '2026-10-31', motivo: 'improcedente', pagas: 14, vacaciones: 15 },
+  finiquito: { bruto: 28000, alta: '2021-03-01', baja: `${YEAR}-10-31`, motivo: 'improcedente', pagas: 14, vacaciones: 15 },
   paro: { bruto: 24000, meses: 36, hijos: 0 },
   autonomos: { ingresos: 2500, gastos: 400, tarifaPlana: false, societario: false },
   factura: { importe: 1000, modo: 'base', iva: 21, irpf: 15 },

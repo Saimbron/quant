@@ -1,29 +1,31 @@
-// Parámetros fiscales 2026 (España, territorio común).
-// Fuentes: Orden PJC/297/2026 (bases, tipos y cotización de solidaridad), RDL 3/2026,
-// algoritmo de cálculo de retenciones AEAT 2026 (versión del 10 de septiembre),
-// RD 142/2024 (límites excluyentes) y prórroga de la tabla de autónomos de 2025.
+// Motor de cálculo (España, territorio común). Las cifras de cada año están en params.js; aquí están las
+// reglas: algoritmo de retenciones de la AEAT, RD 142/2024 (límites excluyentes), arts. 81 a 86 del
+// Reglamento del IRPF, Ley General de la Seguridad Social y Estatuto de los Trabajadores.
+import { PARAMS } from './params.js';
+import { YEAR } from './year.js';
 
-export const YEAR = 2026;
+export { YEAR };
 
-export const SS = {
-  comunes: 0.047,
-  desempleoIndefinido: 0.0155,
-  desempleoTemporal: 0.016,
-  fp: 0.001,
-  mei: 0.0015,
-  baseMax: 5101.2,
-};
+if (!PARAMS[YEAR]) throw new Error(`No hay parámetros para ${YEAR}: añádelos en src/lib/params.js`);
 
-// Cotización de solidaridad 2026, parte del trabajador (1/6 de 1,15 %, 1,25 % y 1,46 %),
-// sobre la parte del salario que supera la base máxima.
-const SOLIDARIDAD = [
-  [0.1, 0.0115 / 6],
-  [0.5, 0.0125 / 6],
-  [Infinity, 0.0146 / 6],
-];
+// Parámetros en uso: los del año de la web, salvo dentro de withYear()
+const ACTIVE = PARAMS[YEAR];
+let P = ACTIVE;
 
-// Salario mínimo interprofesional de 2026, en 14 pagas (solo se usa en los textos explicativos)
-export const SMI = { mes: 1221, anual: 17094 };
+// Ejecuta `fn` con las reglas de otro año, para comparar dos años en una misma página
+export function withYear(year, fn) {
+  if (!PARAMS[year]) throw new Error(`No hay parámetros para ${year}`);
+  const prev = P;
+  P = PARAMS[year];
+  try {
+    return fn();
+  } finally {
+    P = prev;
+  }
+}
+
+export const SS = ACTIVE.ss;
+export const SMI = ACTIVE.smi;
 
 // Límites de entrada: evitan cuelgues y desbordamientos con valores absurdos
 export const LIMITS = {
@@ -73,7 +75,7 @@ export function reduccionTrabajo(rnt) {
   return 0;
 }
 
-// Tipo de retención según el algoritmo de la AEAT 2026 (sin regularización)
+// Tipo de retención según el algoritmo de la AEAT (sin regularización)
 export function retencionIRPF({ bruto, cotizaciones, hijos = 0, menores3 = 0, compartidos = true, situacion = 3, temporal = false }) {
   bruto = money(bruto);
   hijos = int(hijos, 0, LIMITS.hijos);
@@ -100,6 +102,10 @@ export function retencionIRPF({ bruto, cotizaciones, hijos = 0, menores3 = 0, co
   const cuota1 = escala(base);
   const cuota2 = escala(minimo);
   let cuota = cuota1 > cuota2 ? cuota1 - cuota2 : 0;
+  // Desde 2027 la deducción de los salarios bajos se resta ya en la nómina, antes del límite del 43 %
+  // (art. 85.3 del Reglamento del IRPF)
+  const d = P.deduccion;
+  if (d.enNomina && bruto < d.fin) cuota = Math.max(0, cuota - (bruto <= d.hasta ? d.importe : d.importe - d.pendiente * (bruto - d.hasta)));
   if (bruto <= 35200) cuota = Math.min(cuota, (bruto - limite) * 0.43);
 
   let tipo = trunc2((cuota / bruto) * 100);
@@ -108,12 +114,13 @@ export function retencionIRPF({ bruto, cotizaciones, hijos = 0, menores3 = 0, co
 }
 
 function solidaridadMes(salarioMes) {
-  const exceso = salarioMes - SS.baseMax;
+  const exceso = salarioMes - P.ss.baseMax;
   if (exceso <= 0) return 0;
   let total = 0;
   let desde = 0;
-  for (const [hasta, tipo] of SOLIDARIDAD) {
-    const tope = hasta * SS.baseMax;
+  for (const [hasta, tipoTotal] of P.solidaridad) {
+    const tipo = tipoTotal / 6; // la parte del trabajador
+    const tope = hasta * P.ss.baseMax;
     const tramo = Math.min(exceso, tope) - desde;
     if (tramo <= 0) break;
     total += tramo * tipo;
@@ -127,13 +134,14 @@ export function sueldoNeto({ bruto, pagas = 14, hijos = 0, menores3 = 0, compart
   bruto = money(bruto);
   pagas = +pagas === 12 ? 12 : 14;
   const salarioMes = bruto / 12; // prorrateado, incluye pagas extra
-  const baseMes = Math.min(salarioMes, SS.baseMax);
-  const desempleo = temporal ? SS.desempleoTemporal : SS.desempleoIndefinido;
+  const ss = P.ss;
+  const baseMes = Math.min(salarioMes, ss.baseMax);
+  const desempleo = temporal ? ss.desempleoTemporal : ss.desempleoIndefinido;
   const lineas = {
-    comunes: round2(baseMes * SS.comunes),
+    comunes: round2(baseMes * ss.comunes),
     desempleo: round2(baseMes * desempleo),
-    fp: round2(baseMes * SS.fp),
-    mei: round2(baseMes * SS.mei),
+    fp: round2(baseMes * ss.fp),
+    mei: round2(baseMes * ss.mei),
     solidaridad: round2(solidaridadMes(salarioMes)),
   };
   const ssMes = lineas.comunes + lineas.desempleo + lineas.fp + lineas.mei + lineas.solidaridad;
@@ -147,7 +155,7 @@ export function sueldoNeto({ bruto, pagas = 14, hijos = 0, menores3 = 0, compart
   const netoAnual = bruto - ssAnual - irpfAnual;
   return {
     bruto, pagas, brutoPaga, baseMes, lineas, ssMes, ssAnual,
-    tipoSS: SS.comunes + desempleo + SS.fp + SS.mei,
+    tipoSS: ss.comunes + desempleo + ss.fp + ss.mei,
     tipoIRPF: irpf.tipo, irpfPaga, irpfAnual,
     netoMes, netoExtra, netoAnual,
     diasHacienda: bruto > 0 ? Math.round(((ssAnual + irpfAnual) / bruto) * 365) : 0,
@@ -178,28 +186,11 @@ export function brutoDesdeNeto(netoMes, opts = {}) {
   return round2(hi);
 }
 
-// Autónomos: tabla de 2025 prorrogada para 2026; tipo 31,5 % (30,6 % + MEI 0,9 %).
-// `desde` incluido, `hasta` excluido salvo en la tabla reducida, que va «hasta» cada tope.
-export const TRAMOS_AUTONOMOS = [
-  { hasta: 670, base: 653.59 },
-  { hasta: 900, base: 718.95 },
-  { hasta: 1166.7, base: 849.67 },
-  { hasta: 1300, base: 950.98 },
-  { hasta: 1500, base: 960.78 },
-  { hasta: 1700, base: 960.78 },
-  { hasta: 1850, base: 1143.79 },
-  { hasta: 2030, base: 1209.15 },
-  { hasta: 2330, base: 1274.51 },
-  { hasta: 2760, base: 1356.21 },
-  { hasta: 3190, base: 1437.91 },
-  { hasta: 3620, base: 1519.61 },
-  { hasta: 4050, base: 1601.31 },
-  { hasta: 6000, base: 1732.03 },
-  { hasta: Infinity, base: 1928.1 },
-];
-export const TIPO_AUTONOMOS = 0.315;
-export const TARIFA_PLANA = 88.64; // 80 € + MEI
-export const BASE_MIN_SOCIETARIO = 1424.4;
+// Autónomos: tabla de tramos, tipo y tarifa plana del año (params.js)
+export const TRAMOS_AUTONOMOS = ACTIVE.autonomos.tramos;
+export const TIPO_AUTONOMOS = ACTIVE.autonomos.tipo;
+export const TARIFA_PLANA = ACTIVE.autonomos.tarifaPlana;
+export const BASE_MIN_SOCIETARIO = ACTIVE.autonomos.baseMinSocietario;
 
 export function tramoAutonomo(computable) {
   // El tramo 3 de la tabla reducida termina antes de 1.166,70 €: esa cifra ya es tabla general
@@ -208,7 +199,7 @@ export function tramoAutonomo(computable) {
     if (computable <= 900) return 1;
     return 2;
   }
-  return TRAMOS_AUTONOMOS.findIndex((t, i) => i >= 3 && computable <= t.hasta);
+  return P.autonomos.tramos.findIndex((t, i) => i >= 3 && computable <= t.hasta);
 }
 
 export function cuotaAutonomo({ ingresos, gastos = 0, tarifaPlana = false, societario = false }) {
@@ -218,17 +209,16 @@ export function cuotaAutonomo({ ingresos, gastos = 0, tarifaPlana = false, socie
   const deduccion = round2(Math.max(0, rendimiento) * (societario ? 0.03 : 0.07));
   const computable = rendimiento - deduccion;
   const idx = tramoAutonomo(computable);
-  const baseTabla = TRAMOS_AUTONOMOS[idx].base;
-  const base = societario ? Math.max(baseTabla, BASE_MIN_SOCIETARIO) : baseTabla;
-  const cuotaTabla = round2(base * TIPO_AUTONOMOS);
-  const cuota = tarifaPlana ? TARIFA_PLANA : cuotaTabla;
+  const a = P.autonomos;
+  const baseTabla = a.tramos[idx].base;
+  const base = societario ? Math.max(baseTabla, a.baseMinSocietario) : baseTabla;
+  const cuotaTabla = round2(base * a.tipo);
+  const cuota = tarifaPlana ? a.tarifaPlana : cuotaTabla;
   return { rendimiento, deduccion, computable, tramo: idx, base, cuota, cuotaTabla, anual: round2(cuota * 12) };
 }
 
-// Gastos de difícil justificación en estimación directa simplificada. La regla general es el 5 % con un
-// tope de 2.000 € (art. 30.2.ª del Reglamento del IRPF); para 2026 el Real Decreto-ley 43/2026 lo sube al
-// 10 % con un tope de 3.000 € (disposición adicional 67.ª de la Ley del IRPF).
-export const DIFICIL = { tipo: 0.1, tope: 3000 };
+// Gastos de difícil justificación en estimación directa simplificada (porcentaje y tope del año)
+export const DIFICIL = ACTIVE.dificil;
 
 export function factura({ importe, modo = 'base', iva = 0.21, irpf = 0.15 }) {
   importe = money(importe);
@@ -244,7 +234,7 @@ export function factura({ importe, modo = 'base', iva = 0.21, irpf = 0.15 }) {
 export function netoAutonomo(facturacion, gastosMes, tarifaPlana = false) {
   const cuota = cuotaAutonomo({ ingresos: facturacion / 12, gastos: gastosMes, tarifaPlana });
   const rn = facturacion - gastosMes * 12 - cuota.anual;
-  const dificil = Math.min(Math.max(0, rn) * DIFICIL.tipo, DIFICIL.tope);
+  const dificil = Math.min(Math.max(0, rn) * P.dificil.tipo, P.dificil.tope);
   const base = Math.max(0, rn - dificil);
   const irpf = Math.max(0, escala(base) - escala(5550));
   return { neto: rn - irpf, irpf, cuotaAnual: cuota.anual, tramo: cuota.tramo };
@@ -259,7 +249,7 @@ export function facturacionNecesaria(objetivo, gastosMes, tarifaPlana = false) {
   if (tarifaPlana) ranges.push([0, Infinity]);
   else {
     let desde = 0;
-    TRAMOS_AUTONOMOS.forEach((t, i) => {
+    P.autonomos.tramos.forEach((t, i) => {
       const lo = i === 0 ? 0 : desde;
       const hi = t.hasta === Infinity ? Infinity : toF(t.hasta);
       ranges.push([lo, hi]);
@@ -334,7 +324,7 @@ export function finiquito({ bruto, alta, baja, motivo = 'improcedente', pagas = 
   bruto = money(bruto);
   pagas = +pagas === 12 ? 12 : 14;
   const regla = MOTIVOS[motivo] ?? MOTIVOS.improcedente;
-  const fin = parseDate(baja) ?? Date.UTC(YEAR, 9, 31);
+  const fin = parseDate(baja) ?? Date.UTC(P.year, 9, 31);
   const ini = Math.min(parseDate(alta) ?? fin, fin);
   const finEx = fin + DAY; // el último día también se trabaja
   const f = new Date(fin);
@@ -390,12 +380,11 @@ export function finiquito({ bruto, alta, baja, motivo = 'improcedente', pagas = 
 }
 
 // ---------- Prestación por desempleo (LGSS, arts. 269, 270 y 273) ----------
-// IPREM de 2026: 600 € al mes (prorrogado). Los topes se calculan sobre el IPREM más una sexta parte.
-export const IPREM = 600;
-const IPREM_PARO = (IPREM * 7) / 6;
+// Los topes se calculan sobre el IPREM mensual más una sexta parte.
+export const IPREM = ACTIVE.iprem;
 const PARO_MAX = [1.75, 2, 2.25]; // sin hijos, un hijo, dos o más
 const PARO_MIN = [0.8, 1.07, 1.07];
-export const COTIZACION_PARO = SS.comunes + SS.mei; // lo que el SEPE descuenta al beneficiario
+export const COTIZACION_PARO = ACTIVE.ss.comunes + ACTIVE.ss.mei; // lo que el SEPE descuenta al beneficiario
 // [días cotizados en los últimos 6 años, días de prestación]
 export const DURACION_PARO = [
   [360, 120], [540, 180], [720, 240], [900, 300], [1080, 360], [1260, 420],
@@ -412,14 +401,15 @@ export function prestacionParo({ bruto, meses = 36, hijos = 0 }) {
   bruto = money(bruto);
   const h = int(hijos, 0, 2);
   // Base reguladora: media de las bases de desempleo de los últimos 180 días, con el tope de la base máxima
-  const base = round2(Math.min(bruto / 12, SS.baseMax));
-  const max = round2(IPREM_PARO * PARO_MAX[h]);
-  const min = round2(IPREM_PARO * PARO_MIN[h]);
+  const base = round2(Math.min(bruto / 12, P.ss.baseMax));
+  const ipremParo = (P.iprem * 7) / 6;
+  const max = round2(ipremParo * PARO_MAX[h]);
+  const min = round2(ipremParo * PARO_MIN[h]);
   const d = duracionParo(int(meses, 0, 72) * 30);
   const clamp = (v) => Math.min(max, Math.max(min, v));
   const bruto70 = d ? round2(clamp(base * 0.7)) : 0;
   const bruto60 = d > 180 ? round2(clamp(base * 0.6)) : 0;
-  const cotizacion = d ? round2(base * COTIZACION_PARO) : 0;
+  const cotizacion = d ? round2(base * (P.ss.comunes + P.ss.mei)) : 0;
   const neto70 = round2(Math.max(0, bruto70 - cotizacion));
   const neto60 = d > 180 ? round2(Math.max(0, bruto60 - cotizacion)) : 0;
   const meses70 = Math.min(d, 180) / 30;
@@ -436,15 +426,14 @@ export function prestacionParo({ bruto, meses = 36, hijos = 0 }) {
 }
 
 // ---------- Asalariado o autónomo ----------
-// Cotización de la empresa: contingencias comunes 23,60 %, desempleo 5,50 %, FOGASA 0,20 %, FP 0,60 %
-// y MEI 0,75 %, más 5/6 de la cotización de solidaridad. Sin accidentes de trabajo, que depende de la actividad.
-const SS_EMPRESA = 0.236 + 0.055 + 0.002 + 0.006 + 0.0075;
+// Cotización de la empresa (params.js), más 5/6 de la cotización de solidaridad
+export const tipoEmpresa = (e = P.empresa) => e.comunes + e.desempleo + e.fogasa + e.fp + e.mei;
 
 export function asalariadoOAutonomo({ bruto, gastos = 0, tarifaPlana = false }) {
   const s = sueldoNeto({ bruto, pagas: 14 });
   gastos = money(gastos);
   const salarioMes = s.bruto / 12;
-  const coste = round2(s.bruto + 12 * (Math.min(salarioMes, SS.baseMax) * SS_EMPRESA + solidaridadMes(salarioMes) * 5));
+  const coste = round2(s.bruto + 12 * (Math.min(salarioMes, P.ss.baseMax) * tipoEmpresa() + solidaridadMes(salarioMes) * 5));
   const found = facturacionNecesaria(s.netoAnual, gastos, tarifaPlana);
   const facturacion = found ?? 0;
   const a = netoAutonomo(facturacion, gastos, tarifaPlana);

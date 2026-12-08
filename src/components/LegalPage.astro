@@ -4,6 +4,7 @@ import Header from './Header.astro';
 import Footer from './Footer.astro';
 import { T, ROUTES } from '../lib/i18n.js';
 import { SITE, ADS_ON } from '../config.js';
+import { YEAR } from '../lib/year.js';
 interface Props { lang: 'es' | 'ca' }
 const { lang } = Astro.props;
 const t = T[lang];
@@ -21,7 +22,7 @@ const es = lang === 'es';
           <h2>Titular del sitio</h2>
           <p>En cumplimiento de la Ley 34/2002 de servicios de la sociedad de la información (LSSI), el titular de {new URL(SITE.url).host} es {SITE.owner}, con NIF {SITE.nif}, domiciliado en {SITE.city}. Contacto: <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
           <h2>Para qué sirve esta web</h2>
-          <p>{SITE.name} ofrece calculadoras gratuitas de sueldo neto, finiquito e indemnización, prestación por desempleo, cuota de autónomos, facturas, precio por hora y comparación entre asalariado y autónomo, con los parámetros oficiales de 2026. Los resultados son estimaciones orientativas y no sustituyen el asesoramiento de un profesional ni los documentos oficiales. No nos hacemos responsables de decisiones tomadas solo a partir de estos cálculos.</p>
+          <p>{SITE.name} ofrece calculadoras gratuitas de sueldo neto, finiquito e indemnización, prestación por desempleo, cuota de autónomos, facturas, precio por hora y comparación entre asalariado y autónomo, con los parámetros oficiales de {YEAR}. Los resultados son estimaciones orientativas y no sustituyen el asesoramiento de un profesional ni los documentos oficiales. No nos hacemos responsables de decisiones tomadas solo a partir de estos cálculos.</p>
           <h2>Privacidad</h2>
           <p>No pedimos ni guardamos datos personales. Las cifras que escribes se calculan en tu navegador y no se envían a ningún servidor. Si compartes un resultado, las cifras van en el enlace detrás del signo #, una parte que los navegadores no envían al servidor; quien reciba el enlace sí podrá verlas.</p>
           <p>Para que no tengas que repetirlas, tus últimos valores se guardan en el almacenamiento local de tu propio navegador. Puedes borrarlos cuando quieras desde la configuración del navegador.</p>
@@ -45,7 +46,7 @@ const es = lang === 'es';
           <h2>Titular del lloc</h2>
           <p>En compliment de la Llei 34/2002 de serveis de la societat de la informació (LSSI), el titular de {new URL(SITE.url).host} és {SITE.owner}, amb NIF {SITE.nif}, domiciliat a {SITE.city}. Contacte: <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
           <h2>Per a què serveix aquest web</h2>
-          <p>{SITE.name} ofereix calculadores gratuïtes de sou net, quitança i indemnització, prestació d’atur, quota d’autònoms, factures, preu per hora i comparació entre assalariat i autònom, amb els paràmetres oficials del 2026. Els resultats són estimacions orientatives i no substitueixen l’assessorament d’un professional ni els documents oficials. No ens fem responsables de decisions preses només a partir d’aquests càlculs.</p>
+          <p>{SITE.name} ofereix calculadores gratuïtes de sou net, quitança i indemnització, prestació d’atur, quota d’autònoms, factures, preu per hora i comparació entre assalariat i autònom, amb els paràmetres oficials del {YEAR}. Els resultats són estimacions orientatives i no substitueixen l’assessorament d’un professional ni els documents oficials. No ens fem responsables de decisions preses només a partir d’aquests càlculs.</p>
           <h2>Privacitat</h2>
           <p>No demanem ni desem dades personals. Les xifres que escrius es calculen al teu navegador i no s’envien a cap servidor. Si comparteixes un resultat, les xifres van a l’enllaç darrere del signe #, una part que els navegadors no envien al servidor; qui rebi l’enllaç sí que les podrà veure.</p>
           <p>Perquè no les hagis de repetir, els teus últims valors es desen a l’emmagatzematge local del teu propi navegador. Els pots esborrar quan vulguis des de la configuració del navegador.</p>

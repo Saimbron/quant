@@ -6,6 +6,8 @@ import { T, ROUTES } from '../lib/i18n.js';
 import { SITE, ADS_ON } from '../config.js';
 import { absolute, withBase } from '../lib/paths.js';
 import { CHANNEL } from '../lib/videos.js';
+import { YEAR } from '../lib/year.js';
+import { YEAR_VARS, PENDING } from '../lib/yeartext.js';
 import { SS, IPREM, TARIFA_PLANA, TIPO_AUTONOMOS, BASE_MIN_SOCIETARIO, EXENCION_INDEMNIZACION, COTIZACION_PARO, DIFICIL } from '../lib/tax.js';
 interface Props { lang: 'es' | 'ca' }
 const { lang } = Astro.props;
@@ -18,6 +20,18 @@ const pct = (n: number) => `${new Intl.NumberFormat(t.locale, { minimumFractionD
 const updated = new Date(SITE.updated).toLocaleDateString(t.locale, { day: 'numeric', month: 'long', year: 'numeric' });
 const ssTotal = SS.comunes + SS.desempleoIndefinido + SS.fp + SS.mei;
 const link = (k: string) => withBase(ROUTES[lang][k]);
+// The AEAT publishes each year's withholding algorithm in January: until then, the previous one
+const ALG = PENDING.includes('algoritmo') ? YEAR - 1 : YEAR;
+// What has not been published yet for the site's year
+const PENDING_TEXT: Record<string, string[]> = {
+  baseMax: ['la base máxima de cotización', 'la base màxima de cotització'],
+  algoritmo: ['el algoritmo de retenciones de la Agencia Tributaria', 'l’algorisme de retencions de l’Agència Tributària'],
+  tablaAutonomos: ['la tabla de tramos de autónomos', 'la taula de trams d’autònoms'],
+  tarifaPlana: ['el importe de la tarifa plana', 'l’import de la tarifa plana'],
+  baseMinSocietario: ['la base mínima de los autónomos societarios', 'la base mínima dels autònoms societaris'],
+  pluriactividad: ['el límite de cotización en pluriactividad', 'el límit de cotització en pluriactivitat'],
+};
+const pendingList = new Intl.ListFormat(t.locale, { type: 'conjunction' }).format(PENDING.map((k) => PENDING_TEXT[k]?.[es ? 0 : 1] ?? k));
 
 const SRC = {
   aeat: 'https://sede.agenciatributaria.gob.es/static_files/Sede/Programas_ayuda/Retenciones/2026/Algoritmo%20Retenciones-2026_10sept.pdf',
@@ -48,7 +62,7 @@ const jsonld = [{
       <h1 class="display">{m.h1}</h1>
       {es ? (
         <>
-          <p class="prose-lead">Quantneto hace las cuentas con las normas y los parámetros oficiales de 2026. Aquí explicamos de dónde sale cada cifra, qué suponemos y qué dejamos fuera, para que puedas comprobarlo.</p>
+          <p class="prose-lead">Quantneto hace las cuentas con las normas y los parámetros oficiales de {YEAR}. Aquí explicamos de dónde sale cada cifra, qué suponemos y qué dejamos fuera, para que puedas comprobarlo.</p>
 
           <h2>Quién hace Quantneto</h2>
           <p>Quantneto es un proyecto independiente de {SITE.owner}, en {SITE.city}. No vendemos productos financieros{ADS_ON ? '' : ' ni cobramos de bancos, gestorías o despachos'}, y los resultados no cambian según quién pague.{ADS_ON && ' La web se financia con anuncios de Google, que no influyen en los cálculos.'} No somos asesores: las calculadoras dan estimaciones para entender tus números, no sustituyen a un profesional.</p>
@@ -57,10 +71,12 @@ const jsonld = [{
           <h2>Cómo lo comprobamos</h2>
           <p>El código de las calculadoras es abierto y se puede leer en <a class="link" href={SRC.repo} rel="noopener" target="_blank">GitHub</a>. Cada cálculo tiene <a class="link" href={SRC.tests} rel="noopener" target="_blank">pruebas automáticas</a> con casos resueltos a mano y con los ejemplos del propio algoritmo de la Agencia Tributaria, y ningún cambio se publica si alguna falla.</p>
 
+          {PENDING.length > 0 && <p><strong>Pendiente de publicar para {YEAR}:</strong> {pendingList}. Mientras tanto usamos las cifras de {YEAR - 1} y las cambiaremos en cuanto salgan en el BOE.</p>}
+
           <h2><a class="link" href={link('sueldo')}>Sueldo neto</a></h2>
           <ul>
             <li>Seguridad Social del trabajador: {pct(ssTotal)} de la base con contrato indefinido ({pct(SS.comunes)} contingencias comunes, {pct(SS.desempleoIndefinido)} desempleo, {pct(SS.fp)} formación y {pct(SS.mei)} MEI), con una base máxima de {eur.format(SS.baseMax)} al mes y la cotización de solidaridad por encima.</li>
-            <li>Retención de IRPF: el <a class="link" href={SRC.aeat} rel="noopener" target="_blank">algoritmo de retenciones de la AEAT para 2026</a>, versión del 10 de septiembre, con el tipo truncado a dos decimales como hace la Agencia.</li>
+            <li>Retención de IRPF: el <a class="link" href={SRC.aeat} rel="noopener" target="_blank">algoritmo de retenciones de la AEAT para {ALG}</a>, versión del 10 de septiembre, {ALG !== YEAR && `más la deducción en la nómina del nuevo artículo 85.3 del Reglamento del IRPF, a la espera de que la Agencia publique el algoritmo de ${YEAR}, `}con el tipo truncado a dos decimales como hace la Agencia.</li>
             <li>Puedes dar el sueldo como bruto anual, como bruto de cada paga (por 12 o 14) o como lo que te llega al banco. Con el neto, buscamos el bruto anual que lo deja; si varios casi iguales dan el mismo neto, mostramos el redondo.</li>
             <li><strong>Por qué no pedimos tu comunidad autónoma:</strong> la retención de la nómina se calcula igual en toda España (salvo País Vasco y Navarra). Lo que pagas de IRPF al final sí depende de tu comunidad, y la diferencia se ajusta en la declaración de la renta. Por eso otras calculadoras que dan el impuesto anual por comunidad muestran netos algo distintos.</li>
           </ul>
@@ -76,21 +92,21 @@ const jsonld = [{
           <h2><a class="link" href={link('paro')}>Paro</a></h2>
           <ul>
             <li>Duración, cuantía y topes según la <a class="link" href={SRC.lgss} rel="noopener" target="_blank">Ley General de la Seguridad Social</a>, artículos 269, 270 y 273: el 70 % de la base reguladora los primeros 180 días y el 60 % después.</li>
-            <li>Topes calculados sobre el IPREM de 2026 ({eur0.format(IPREM)} al mes) más una sexta parte.</li>
+            <li>Topes calculados sobre el IPREM de {YEAR} ({eur0.format(IPREM)} al mes) más una sexta parte.</li>
             <li>Descontamos tu parte de la cotización, un {pct(COTIZACION_PARO)} de la base. No calculamos la retención de IRPF, que depende de tus ingresos del año.</li>
           </ul>
 
           <h2><a class="link" href={link('autonomos')}>Cuota de autónomos</a></h2>
           <ul>
-            <li>Tabla de tramos de 2025 prorrogada para 2026, con un tipo total del {pct(TIPO_AUTONOMOS)} (MEI incluido).</li>
+            <li>Tabla de tramos de 2025 prorrogada para {YEAR}, con un tipo total del {pct(TIPO_AUTONOMOS)} (MEI incluido).</li>
             <li>Rendimiento: ingresos menos gastos, menos un 7 % de gastos genéricos (un 3 % si eres societario, con una base mínima de {eur.format(BASE_MIN_SOCIETARIO)}). Tarifa plana: {eur.format(TARIFA_PLANA)} al mes.</li>
           </ul>
 
           <h2><a class="link" href={link('factura')}>Factura</a>, <a class="link" href={link('hora')}>precio por hora</a> y <a class="link" href={link('comparar')}>asalariado o autónomo</a></h2>
           <ul>
             <li>IVA del 21 %, 10 % o 4 % según la <a class="link" href={SRC.iva} rel="noopener" target="_blank">Ley del IVA</a>, y retención del 15 % o del 7 % los primeros años. Cada línea se redondea al céntimo antes de sumar, para que la factura cuadre.</li>
-            <li>El IRPF del autónomo se estima en estimación directa simplificada: un {Math.round(DIFICIL.tipo * 100)} % de gastos de difícil justificación, hasta {eur0.format(DIFICIL.tope)}, como fija para 2026 el Real Decreto-ley 43/2026 (en vigor desde el 26 de noviembre y pendiente de convalidación por el Congreso; antes eran un 5 % y 2.000 €), la escala general y el mínimo personal, sin deducciones autonómicas.</li>
-            <li>Coste para la empresa: el sueldo bruto más un 30,65 % de cotización empresarial y su parte de la cotización de solidaridad. No incluye el seguro de accidentes, que depende de la actividad.</li>
+            <li>El IRPF del autónomo se estima en estimación directa simplificada: un {Math.round(DIFICIL.tipo * 100)} % de gastos de difícil justificación, hasta {eur0.format(DIFICIL.tope)}{DIFICIL.tipo > 0.05 ? ', como fija para 2026 el Real Decreto-ley 43/2026 (en vigor desde el 26 de noviembre y pendiente de convalidación por el Congreso; antes eran un 5 % y 2.000 €)' : ' (artículo 30 del Reglamento del IRPF; el 10 % y los 3.000 € del Real Decreto-ley 43/2026 solo valían para 2026)'}, la escala general y el mínimo personal, sin deducciones autonómicas.</li>
+            <li>Coste para la empresa: el sueldo bruto más un {YEAR_VARS.ssEmpresa} de cotización empresarial y su parte de la cotización de solidaridad. No incluye el seguro de accidentes, que depende de la actividad.</li>
           </ul>
 
           <h2>Los billetes del dibujo</h2>
@@ -104,7 +120,7 @@ const jsonld = [{
         </>
       ) : (
         <>
-          <p class="prose-lead">Quantneto fa els comptes amb les normes i els paràmetres oficials del 2026. Aquí expliquem d’on surt cada xifra, què suposem i què deixem fora, perquè ho puguis comprovar.</p>
+          <p class="prose-lead">Quantneto fa els comptes amb les normes i els paràmetres oficials del {YEAR}. Aquí expliquem d’on surt cada xifra, què suposem i què deixem fora, perquè ho puguis comprovar.</p>
 
           <h2>Qui fa Quantneto</h2>
           <p>Quantneto és un projecte independent de {SITE.owner}, a {SITE.city}. No venem productes financers{ADS_ON ? '' : ' ni cobrem de bancs, gestories o despatxos'}, i els resultats no canvien segons qui pagui.{ADS_ON && ' El web es finança amb anuncis de Google, que no influeixen en els càlculs.'} No som assessors: les calculadores donen estimacions per entendre els teus números, no substitueixen un professional.</p>
@@ -113,10 +129,12 @@ const jsonld = [{
           <h2>Com ho comprovem</h2>
           <p>El codi de les calculadores és obert i es pot llegir a <a class="link" href={SRC.repo} rel="noopener" target="_blank">GitHub</a>. Cada càlcul té <a class="link" href={SRC.tests} rel="noopener" target="_blank">proves automàtiques</a> amb casos resolts a mà i amb els exemples del mateix algorisme de l’Agència Tributària, i no es publica cap canvi si alguna falla.</p>
 
+          {PENDING.length > 0 && <p><strong>Pendent de publicar per al {YEAR}:</strong> {pendingList}. Mentrestant fem servir les xifres del {YEAR - 1} i les canviarem tan bon punt surtin al BOE.</p>}
+
           <h2><a class="link" href={link('sueldo')}>Sou net</a></h2>
           <ul>
             <li>Seguretat Social del treballador: {pct(ssTotal)} de la base amb contracte indefinit ({pct(SS.comunes)} contingències comunes, {pct(SS.desempleoIndefinido)} atur, {pct(SS.fp)} formació i {pct(SS.mei)} MEI), amb una base màxima de {eur.format(SS.baseMax)} al mes i la cotització de solidaritat per sobre.</li>
-            <li>Retenció d’IRPF: l’<a class="link" href={SRC.aeat} rel="noopener" target="_blank">algorisme de retencions de l’AEAT per al 2026</a>, versió del 10 de setembre, amb el tipus truncat a dos decimals com fa l’Agència.</li>
+            <li>Retenció d’IRPF: l’<a class="link" href={SRC.aeat} rel="noopener" target="_blank">algorisme de retencions de l’AEAT per al {ALG}</a>, versió del 10 de setembre, {ALG !== YEAR && `més la deducció a la nòmina del nou article 85.3 del Reglament de l’IRPF, a l’espera que l’Agència publiqui l’algorisme del ${YEAR}, `}amb el tipus truncat a dos decimals com fa l’Agència.</li>
             <li>Pots donar el sou com a brut anual, com a brut de cada paga (per 12 o 14) o com el que t’arriba al banc. Amb el net, busquem el brut anual que el deixa; si n’hi ha uns quants de gairebé iguals que donen el mateix net, mostrem el rodó.</li>
             <li><strong>Per què no et demanem la comunitat autònoma:</strong> la retenció de la nòmina es calcula igual a tot Espanya (excepte al País Basc i a Navarra). El que pagues d’IRPF al final sí que depèn de la comunitat, i la diferència s’ajusta a la declaració de la renda. Per això altres calculadores que donen l’impost anual per comunitat mostren nets una mica diferents.</li>
           </ul>
@@ -132,21 +150,21 @@ const jsonld = [{
           <h2><a class="link" href={link('paro')}>Atur</a></h2>
           <ul>
             <li>Durada, quantia i límits segons la <a class="link" href={SRC.lgss} rel="noopener" target="_blank">Llei General de la Seguretat Social</a>, articles 269, 270 i 273: el 70 % de la base reguladora els primers 180 dies i el 60 % després.</li>
-            <li>Límits calculats sobre l’IPREM del 2026 ({eur0.format(IPREM)} al mes) més una sisena part.</li>
+            <li>Límits calculats sobre l’IPREM del {YEAR} ({eur0.format(IPREM)} al mes) més una sisena part.</li>
             <li>Descomptem la teva part de la cotització, un {pct(COTIZACION_PARO)} de la base. No calculem la retenció d’IRPF, que depèn dels ingressos de l’any.</li>
           </ul>
 
           <h2><a class="link" href={link('autonomos')}>Quota d’autònoms</a></h2>
           <ul>
-            <li>Taula de trams del 2025 prorrogada per al 2026, amb un tipus total del {pct(TIPO_AUTONOMOS)} (MEI inclòs).</li>
+            <li>Taula de trams del 2025 prorrogada per al {YEAR}, amb un tipus total del {pct(TIPO_AUTONOMOS)} (MEI inclòs).</li>
             <li>Rendiment: ingressos menys despeses, menys un 7 % de despeses genèriques (un 3 % si ets societari, amb una base mínima de {eur.format(BASE_MIN_SOCIETARIO)}). Tarifa plana: {eur.format(TARIFA_PLANA)} al mes.</li>
           </ul>
 
           <h2><a class="link" href={link('factura')}>Factura</a>, <a class="link" href={link('hora')}>preu per hora</a> i <a class="link" href={link('comparar')}>assalariat o autònom</a></h2>
           <ul>
             <li>IVA del 21 %, 10 % o 4 % segons la <a class="link" href={SRC.iva} rel="noopener" target="_blank">Llei de l’IVA</a>, i retenció del 15 % o del 7 % els primers anys. Cada línia s’arrodoneix al cèntim abans de sumar, perquè la factura quadri.</li>
-            <li>L’IRPF de l’autònom s’estima en estimació directa simplificada: un {Math.round(DIFICIL.tipo * 100)} % de despeses de difícil justificació, fins a {eur0.format(DIFICIL.tope)}, com fixa per al 2026 el Reial decret llei 43/2026 (en vigor des del 26 de novembre i pendent de convalidació pel Congrés; abans eren un 5 % i 2.000 €), l’escala general i el mínim personal, sense deduccions autonòmiques.</li>
-            <li>Cost per a l’empresa: el sou brut més un 30,65 % de cotització empresarial i la seva part de la cotització de solidaritat. No inclou l’assegurança d’accidents, que depèn de l’activitat.</li>
+            <li>L’IRPF de l’autònom s’estima en estimació directa simplificada: un {Math.round(DIFICIL.tipo * 100)} % de despeses de difícil justificació, fins a {eur0.format(DIFICIL.tope)}{DIFICIL.tipo > 0.05 ? ', com fixa per al 2026 el Reial decret llei 43/2026 (en vigor des del 26 de novembre i pendent de convalidació pel Congrés; abans eren un 5 % i 2.000 €)' : ' (article 30 del Reglament de l’IRPF; el 10 % i els 3.000 € del Reial decret llei 43/2026 només valien per al 2026)'}, l’escala general i el mínim personal, sense deduccions autonòmiques.</li>
+            <li>Cost per a l’empresa: el sou brut més un {YEAR_VARS.ssEmpresa} de cotització empresarial i la seva part de la cotització de solidaritat. No inclou l’assegurança d’accidents, que depèn de l’activitat.</li>
           </ul>
 
           <h2>Els bitllets del dibuix</h2>

@@ -12,6 +12,8 @@ import { makeFormat, fill } from '../lib/calcs.js';
 import { nb } from '../lib/guide.js';
 import { absolute, withBase } from '../lib/paths.js';
 import { videosFor } from '../lib/videos.js';
+import { YEAR_TEXT } from '../lib/i18n-year.js';
+import { YEAR_PAGE } from '../lib/yearpage.js';
 
 interface Props { lang: 'es' | 'ca'; bruto: number }
 const { lang, bruto } = Astro.props;
@@ -196,7 +198,7 @@ const jsonld = [{
 
     <section class="sal-sec sal-end wrap">
       <p class="sal-note">{say(s.foot)}</p>
-      <p class="sal-links"><a class="link" href={hub}>{s.all}</a> · <a class="link" href={withBase(ROUTES[lang].metodologia)}>{s.method}</a></p>
+      <p class="sal-links"><a class="link" href={hub}>{s.all}</a> · <a class="link" href={withBase(YEAR_PAGE[lang])}>{YEAR_TEXT[lang].nav}</a> · <a class="link" href={withBase(ROUTES[lang].metodologia)}>{s.method}</a></p>
     </section>
   </main>
 

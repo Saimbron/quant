@@ -1,18 +1,20 @@
 // One page per gross salary ("30.000 € brutos en neto"). Every figure on those pages is worked out here
 // with the same functions the calculators use; nothing is typed by hand.
 import { sueldoNeto, prestacionParo, asalariadoOAutonomo, SMI, SS } from './tax.js';
+import { PARAMS } from './params.js';
+import { YEAR } from './year.js';
 import { DEFAULTS, makeFormat } from './calcs.js';
 
 const range = (from, to, step) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
 
 // Gross yearly salaries that get a page: every 1.000 € where most salaries are, wider steps above,
-// and the minimum wage of the year
+// and the minimum wage of the year (the ones of earlier years keep their page, so no address is lost)
 export const SALARIES = [...new Set([
   ...range(15000, 40000, 1000),
   ...range(42000, 60000, 2000),
   ...range(65000, 100000, 5000),
   ...range(15000, 100000, 5000), // every round 5.000 €, whatever the step around it
-  SMI.anual,
+  ...Object.values(PARAMS).filter((p) => p.year <= YEAR).map((p) => p.smi.anual),
 ])].sort((a, b) => a - b);
 
 export const SALARY_HUB = { es: '/sueldo-neto/', ca: '/ca/sou-net/' };

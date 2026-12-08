@@ -1,6 +1,8 @@
 // Texts of the pages per gross salary and of their index. Figures in {braces} are filled in by the page
 // from salaryVars() and hubVars() in src/lib/salary.js. Kept out of i18n.js so the page script does not carry them.
 
+import { withYearText } from './yeartext.js';
+
 const es = {
   skip: 'Saltar al contenido',
   crumbsLabel: 'Estás en',
@@ -30,7 +32,7 @@ const es = {
   },
   situations: {
     heading: ['Según', 'tu situación'],
-    intro: 'Con hijos cambia solo la retención de IRPF. Con contrato temporal sube además la cotización por desempleo, del 1,55 % al 1,60 %. Así queda la nómina de 14 pagas.',
+    intro: 'Con hijos cambia solo la retención de IRPF. Con contrato temporal sube además la cotización por desempleo, del {ssDesempleo} al {ssTemporal}. Así queda la nómina de 14 pagas.',
     cols: ['Situación', 'IRPF', 'Neto al mes', 'Diferencia al año'],
     rows: { base: 'Sin hijos', hijo1: 'Con un hijo', hijos2: 'Con dos hijos', menor3: 'Con dos hijos, uno menor de 3 años', monoparental: 'Familia monoparental con un hijo', temporal: 'Contrato temporal de menos de un año' },
     ref: 'referencia',
@@ -98,7 +100,7 @@ const ca = {
   },
   situations: {
     heading: ['Segons', 'la teva situació'],
-    intro: 'Amb fills només canvia la retenció d’IRPF. Amb contracte temporal també puja la cotització d’atur, de l’1,55 % a l’1,60 %. Així queda la nòmina de 14 pagues.',
+    intro: 'Amb fills només canvia la retenció d’IRPF. Amb contracte temporal també puja la cotització d’atur, de l’{ssDesempleo} a l’{ssTemporal}. Així queda la nòmina de 14 pagues.',
     cols: ['Situació', 'IRPF', 'Net al mes', 'Diferència a l’any'],
     rows: { base: 'Sense fills', hijo1: 'Amb un fill', hijos2: 'Amb dos fills', menor3: 'Amb dos fills, un de menor de 3 anys', monoparental: 'Família monoparental amb un fill', temporal: 'Contracte temporal de menys d’un any' },
     ref: 'referència',
@@ -137,4 +139,4 @@ const ca = {
   homeLink: 'Mira la taula completa, de {min} a {max}',
 };
 
-export const SALARY_TEXT = { es, ca };
+export const SALARY_TEXT = { es: withYearText(es, 'es'), ca: withYearText(ca, 'ca') };

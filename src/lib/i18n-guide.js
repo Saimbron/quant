@@ -3,12 +3,14 @@
 // Figures written out here were checked against the BOE, the AEAT, the Seguridad Social and the SEPE
 // on 1 December 2026 and must be reviewed with the yearly update.
 
+import { Y, withYearText } from './yeartext.js';
+
 const es = {
   use: 'Usar este caso',
   sueldo: {
     guide: {
       heading: ['Tres nóminas', 'resueltas'],
-      intro: 'Tres sueldos pasados por la calculadora con las cifras de 2026. Carga cualquiera y cámbiale los datos para acercarlo al tuyo.',
+      intro: 'Tres sueldos pasados por la calculadora con las cifras de {year}. Carga cualquiera y cámbiale los datos para acercarlo al tuyo.',
       rows: ['Bruto de la paga', 'Seguridad Social', 'Retención de IRPF', 'Neto al mes', 'Paga extra', 'Neto al año'],
       cases: [
         { title: '{bruto} en 14 pagas', sub: 'Contrato indefinido, sin hijos', text: 'Cada paga son {brutoPaga} brutos. La Seguridad Social se queda {ss} y Hacienda retiene el {tipoIRPF}, que son {irpf}. Te llegan {neto} al mes y {extra} en cada paga extra, que no lleva descuento de Seguridad Social porque ya va repartido en las doce nóminas. En todo el año, {netoAnual}: el {pctNeto} de tu bruto.' },
@@ -19,19 +21,22 @@ const es = {
         heading: ['Tu nómina,', 'línea a línea'],
         items: [
           ['Total devengado', 'Tu sueldo bruto del mes, antes de cualquier descuento: salario base, complementos y horas extra. Si cobras en 12 pagas, incluye la parte de las extras.'],
-          ['Base de cotización', 'La cifra sobre la que se calculan las cotizaciones: tu bruto anual entre 12, con las pagas extra repartidas. En 2026 no puede pasar de {baseMax} al mes.'],
+          ['Base de cotización', 'La cifra sobre la que se calculan las cotizaciones: tu bruto anual entre 12, con las pagas extra repartidas. En {year} no puede pasar de {baseMax} al mes.'],
           ['Contingencias comunes', 'El {pctComunes} de la base. Paga las bajas por enfermedad común, la jubilación, la incapacidad permanente, las pensiones de viudedad y orfandad y el permiso por nacimiento y cuidado de menor.'],
           ['Desempleo', 'El {pctDesempleo} con contrato indefinido y el {pctDesempleoTemp} con contrato temporal. Con esta cotización generas el derecho al paro.'],
           ['Formación profesional', 'Un {pctFp} que financia la formación de los trabajadores.'],
-          ['MEI', 'El Mecanismo de Equidad Intergeneracional: un {pctMei} a tu cargo, y otro 0,75 % que pone tu empresa, para el Fondo de Reserva de las pensiones. Entre los dos sube una décima al año hasta 2029.'],
-          ['Cotización de solidaridad', 'Solo si tu sueldo supera la base máxima. Desde 2025 se paga un pequeño porcentaje de lo que pasa del tope; a tu cargo, entre el 0,19 % y el 0,24 %.'],
+          ['MEI', 'El Mecanismo de Equidad Intergeneracional: un {pctMei} a tu cargo, y otro {meiEmpresa} que pone tu empresa, para el Fondo de Reserva de las pensiones. Entre los dos sube una décima al año hasta 2029.'],
+          ['Cotización de solidaridad', 'Solo si tu sueldo supera la base máxima. Desde 2025 se paga un pequeño porcentaje de lo que pasa del tope; a tu cargo, entre el {solMin} y el {solMax}.'],
           ['Retención de IRPF', 'Un adelanto del impuesto sobre la renta. Tu empresa calcula el porcentaje, lo descuenta de cada paga y lo ingresa en Hacienda. En la declaración se hace la cuenta final: si te retuvieron de más, te lo devuelven.'],
           ['Líquido a percibir', 'Lo que llega a tu cuenta: el total devengado menos las cotizaciones y la retención.'],
         ],
       },
     },
     faq: [
-      ['¿Cuánto es el salario mínimo en 2026 y cuánto queda neto?', 'El SMI de 2026 es de {smiMes} al mes en 14 pagas, {smiAnual} al año. Con contrato indefinido y sin hijos quedan {smiNeto} netos al mes y {smiExtra} en cada paga extra. La nómina lleva una retención del {smiTipo}, que recuperas si presentas la declaración de la renta, con la deducción para sueldos bajos, de hasta 590,89 €.'],
+      ['¿Cuánto es el salario mínimo en {year} y cuánto queda neto?', 'El SMI de {year} es de {smiMes} al mes en 14 pagas, {smiAnual} al año. Con contrato indefinido y sin hijos quedan {smiNeto} netos al mes y {smiExtra} en cada paga extra. ' + Y({
+        2026: 'La nómina lleva una retención del {smiTipo}, que recuperas si presentas la declaración de la renta, con la deducción para sueldos bajos, de hasta {dedImporte}.',
+        2027: 'Desde 2027 esa nómina no lleva retención de IRPF: la deducción para sueldos bajos, de hasta {dedImporte}, se aplica ya en la nómina y no hay que esperar a la declaración de la renta.',
+      })],
       ['¿Cuánto sube mi neto si me suben 1.000 € brutos?', 'Menos de 1.000 €. Con 30.000 € brutos, pasar a 31.000 € te deja {sube1000} más al año, unos {sube1000Mes} en cada nómina: el resto se va en cotizaciones y en una retención algo más alta. Prueba con tu sueldo.'],
       ['¿Por qué mi nómina no coincide con el cálculo?', 'Lo más habitual: tu empresa recalculó la retención porque tu sueldo cambió durante el año, cobras algo en especie (seguro médico, coche de empresa), tu contrato dura menos de un año y te aplican el mínimo del 2 %, o los datos familiares que diste a la empresa en el modelo 145 no son los que has puesto aquí. Compara el porcentaje de IRPF de tu nómina con el de la calculadora.'],
       ['¿Puedo pedir que me retengan más IRPF?', 'Sí. Pídeselo por escrito a tu empresa al menos cinco días antes de que prepare la nómina: aplicará el porcentaje que le digas como mínimo hasta final de año, y en los siguientes mientras no pidas otra cosa. Sirve si tienes dos pagadores u otros ingresos y no quieres que la declaración te salga a pagar.'],
@@ -41,7 +46,7 @@ const es = {
   finiquito: {
     guide: {
       heading: ['Tres finiquitos', 'resueltos'],
-      intro: 'Una baja voluntaria, un despido objetivo y un despido improcedente con antigüedad anterior a 2012, con las reglas de 2026.',
+      intro: 'Una baja voluntaria, un despido objetivo y un despido improcedente con antigüedad anterior a 2012, con las reglas de {year}.',
       rows: ['Antigüedad', 'Salario del último mes', 'Vacaciones', 'Pagas extra', 'Indemnización', 'Total bruto'],
       cases: [
         { title: 'Baja voluntaria', sub: '{bruto} brutos en 14 pagas', text: 'Te vas tú, así que no hay indemnización, pero el finiquito lo cobras igual. Te deben {salario} por los {diasMes} días trabajados del mes, {vacaciones} por {vacDias} de vacaciones sin disfrutar y {pagas} por la parte ya generada de las pagas extra.' },
@@ -71,7 +76,7 @@ const es = {
   paro: {
     guide: {
       heading: ['Tres prestaciones', 'resueltas'],
-      intro: 'Tres casos con las cuantías y los topes de 2026, para un trabajo a jornada completa.',
+      intro: 'Tres casos con las cuantías y los topes de {year}, para un trabajo a jornada completa.',
       rows: ['Base reguladora', 'Duración', 'Neto al mes (70 %)', 'Neto al mes (60 %)', 'Total'],
       cases: [
         { title: '{bruto} y un año cotizado', sub: 'Sin hijos a cargo', text: 'Con 12 meses cotizados te corresponden {duracion} de paro, todos al 70 % de la base: {setenta} brutos, {neto70} después de tu cotización. En total, {total}.' },
@@ -84,7 +89,7 @@ const es = {
           ['Prestación contributiva', 'El paro propiamente dicho. Lo cobras por haber cotizado al menos 360 días en los últimos seis años, y su importe depende de tu sueldo.'],
           ['Base reguladora', 'La media de tus bases de cotización por desempleo de los últimos 180 días. De ella salen el 70 % y el 60 % que cobras.'],
           ['Situación legal de desempleo', 'Haber perdido el trabajo sin quererlo: despido, fin de contrato o ERE. La baja voluntaria no da derecho a paro.'],
-          ['IPREM', 'El indicador con el que se fijan los máximos y los mínimos: {iprem} al mes en 2026.'],
+          ['IPREM', 'El indicador con el que se fijan los máximos y los mínimos: {iprem} al mes en {year}.'],
           ['Subsidio', 'Una ayuda de cuantía fija para quien agota el paro o no llega a los 360 días cotizados y cumple los requisitos de rentas. Son {sub95} al mes los seis primeros meses, {sub90} los seis siguientes y {sub80} después.'],
           ['Pago único', 'Cobrar de una vez el paro que te queda para empezar como autónomo. Puedes pedir hasta el 100 % para la inversión inicial o para pagar tus cuotas, si te quedan al menos tres mensualidades.'],
           ['Complemento de apoyo al empleo', 'Si tu prestación se reconoció por más de 12 meses, pasados los nueve primeros puedes pedir este complemento, que permite cobrar una parte del paro junto a un sueldo, con las condiciones que fija el SEPE.'],
@@ -102,7 +107,7 @@ const es = {
   hora: {
     guide: {
       heading: ['Tres tarifas', 'resueltas'],
-      intro: 'Tres objetivos de ingresos convertidos en precio por hora, con la cuota de autónomos y el IRPF de 2026.',
+      intro: 'Tres objetivos de ingresos convertidos en precio por hora, con la cuota de autónomos y el IRPF de {year}.',
       rows: ['Facturación al año', 'Horas facturables', 'Cuota de autónomos', 'IRPF estimado', 'Precio por hora', 'Precio por día'],
       cases: [
         { title: '{netoMes} netos al mes', sub: '{horasSemana} horas facturables a la semana', text: 'Con {gastosMes} de gastos al mes y {semanasLibres} semanas libres al año, necesitas facturar {facturacion}. Repartidos entre {horas} horas facturables, son {hora} la hora.' },
@@ -130,7 +135,7 @@ const es = {
   autonomos: {
     guide: {
       heading: ['Tres cuotas', 'resueltas'],
-      intro: 'Un primer año con tarifa plana y dos casos por tramos, con la tabla y el tipo de 2026.',
+      intro: 'Un primer año con tarifa plana y dos casos por tramos, con la tabla y el tipo de {year}.',
       rows: ['Rendimiento computable', 'Tramo', 'Base de cotización', 'Cuota al mes', 'Cuota al año'],
       cases: [
         { title: 'Primer año con tarifa plana', sub: '{ingresos} de ingresos y {gastos} de gastos al mes', text: 'Durante los doce primeros meses pagas {cuota} al mes, ganes lo que ganes. Sin tarifa plana, con estos ingresos estarías en el tramo {tramoN} y pagarías {cuotaTabla}: te ahorras {ahorro} en el año.' },
@@ -144,7 +149,7 @@ const es = {
           ['Gastos genéricos', 'Un 7 % que la Seguridad Social resta del rendimiento antes de mirar tu tramo, sin que tengas que justificarlo. Si eres societario, un 3 %.'],
           ['Tramo', 'Cada uno de los 15 escalones de la tabla. Tu rendimiento computable decide en cuál estás y, con él, tu base mínima.'],
           ['Base de cotización', 'La cifra sobre la que pagas. Dentro de tu tramo puedes elegir cualquiera entre la mínima y la máxima: con una base más alta pagas más cuota y también cobras más de baja o de jubilación.'],
-          ['Tipo de cotización', 'El {tipoAutonomos} de la base: 28,3 % de contingencias comunes, 1,3 % de contingencias profesionales, 0,9 % de cese de actividad, 0,1 % de formación y 0,9 % de MEI.'],
+          ['Tipo de cotización', 'El {tipoAutonomos} de la base: 28,3 % de contingencias comunes, 1,3 % de contingencias profesionales, 0,9 % de cese de actividad, 0,1 % de formación y {meiAutonomoCorto} de MEI.'],
           ['Regularización', 'Cada año la Seguridad Social compara lo que cotizaste con lo que ganaste según Hacienda. Si te quedaste corto, te reclama la diferencia; si pagaste de más, te la devuelve.'],
           ['Cese de actividad', 'El paro de los autónomos. Si cumples los requisitos, cobras el 70 % de tu base.'],
         ],
@@ -154,7 +159,7 @@ const es = {
       ['¿Qué día se paga la cuota de autónomos?', 'El último día hábil de cada mes. El pago es por domiciliación bancaria, que es obligatoria.'],
       ['¿La cuota de autónomos desgrava?', 'Sí. Es un gasto deducible de tu actividad: reduce el beneficio sobre el que pagas IRPF.'],
       ['¿Cobro algo si me pongo enfermo?', 'Sí, a partir del cuarto día de baja por enfermedad común: el 60 % de tu base de cotización hasta el día 20 y el 75 % desde el 21. Por eso importa la base que eliges.'],
-      ['¿Y si además trabajo por cuenta ajena?', 'Es la pluriactividad: cotizas en los dos regímenes. Si las cotizaciones por contingencias comunes de los dos suman más de 17.323,68 € en 2026, la Seguridad Social te devuelve de oficio la mitad del exceso, con el tope de la mitad de lo que pagaste como autónomo por ese concepto.'],
+      ['¿Y si además trabajo por cuenta ajena?', 'Es la pluriactividad: cotizas en los dos regímenes. Si las cotizaciones por contingencias comunes de los dos suman más de {pluriLimite}, la Seguridad Social te devuelve de oficio la mitad del exceso, con el tope de la mitad de lo que pagaste como autónomo por ese concepto.'],
       ['¿Cuánto sube la cuota cuando se acaba la tarifa plana?', 'Pasas a pagar la de tu tramo. Con 2.500 € de ingresos y 400 € de gastos al mes, de {tarifaPlana} a {cuotaEjemplo}: {ahorroPlana} más al año. Conviene tenerlo previsto desde el primer día.'],
     ],
   },
@@ -192,7 +197,7 @@ const es = {
   comparar: {
     guide: {
       heading: ['Tres sueldos', 'comparados'],
-      intro: 'Lo que tendrías que facturar como autónomo para quedarte el mismo neto que con tres sueldos distintos, con las reglas de 2026.',
+      intro: 'Lo que tendrías que facturar como autónomo para quedarte el mismo neto que con tres sueldos distintos, con las reglas de {year}.',
       rows: ['Neto en nómina', 'Coste para la empresa', 'Cuota de autónomos', 'IRPF estimado', 'Facturar al año', 'Sobre tu bruto'],
       cases: [
         { title: '{bruto} de sueldo bruto', sub: '{gastos} de gastos al año como autónomo', text: 'En nómina te quedan {neto} al año. Para lo mismo como autónomo tendrías que facturar {facturacion}: {cuota} de cuota, {irpf} de IRPF y {gastos} de gastos. Un {extra} más que tu bruto.' },
@@ -202,7 +207,7 @@ const es = {
       terms: {
         heading: ['Lo que cambia', 'al hacerte autónomo'],
         items: [
-          ['Cotización', 'En nómina pagas el {pctSS} de tu base y tu empresa otro 30,65 %. Como autónomo pagas tú la cuota entera, según tu tramo de ingresos.'],
+          ['Cotización', 'En nómina pagas el {pctSS} de tu base y tu empresa otro {ssEmpresa}. Como autónomo pagas tú la cuota entera, según tu tramo de ingresos.'],
           ['Vacaciones y festivos', 'El asalariado los cobra. El autónomo, si no trabaja, no factura: su tarifa tiene que cubrir también esas semanas.'],
           ['Paro', 'El asalariado tiene prestación por desempleo. El autónomo tiene el cese de actividad: el 70 % de su base, si cumple los requisitos.'],
           ['Bajas', 'Los dos cobran desde el cuarto día de una enfermedad común, pero el autónomo sobre la base que ha elegido, que suele ser más baja que un sueldo.'],
@@ -213,7 +218,7 @@ const es = {
       },
     },
     faq: [
-      ['¿Puedo ser asalariado y autónomo a la vez?', 'Sí, se llama pluriactividad. Cotizas en los dos regímenes y, si las cotizaciones por contingencias comunes de los dos suman más de 17.323,68 € en 2026, la Seguridad Social te devuelve de oficio la mitad del exceso.'],
+      ['¿Puedo ser asalariado y autónomo a la vez?', 'Sí, se llama pluriactividad. Cotizas en los dos regímenes y, si las cotizaciones por contingencias comunes de los dos suman más de {pluriLimite}, la Seguridad Social te devuelve de oficio la mitad del exceso.'],
       ['¿Cuánto cambia la cuenta con la tarifa plana?', 'Bastante el primer año. Con 30.000 € brutos, para igualar tu neto tendrías que facturar {factPlana} con tarifa plana y {factNormal} sin ella: {difPlana} de diferencia. Si piensas en más de un año, haz la cuenta con la cuota normal.'],
       ['¿Qué es un autónomo dependiente o TRADE?', 'Un autónomo que recibe de un solo cliente al menos el 75 % de sus ingresos. La ley le reconoce 18 días hábiles de interrupción al año, pero sigue pagando su propia cuota y no tiene las vacaciones pagadas ni el paro de un asalariado.'],
     ],
@@ -225,7 +230,7 @@ const ca = {
   sueldo: {
     guide: {
       heading: ['Tres nòmines', 'resoltes'],
-      intro: 'Tres sous passats per la calculadora amb les xifres del 2026. Carrega’n qualsevol i canvia-li les dades per acostar-lo al teu.',
+      intro: 'Tres sous passats per la calculadora amb les xifres del {year}. Carrega’n qualsevol i canvia-li les dades per acostar-lo al teu.',
       rows: ['Brut de la paga', 'Seguretat Social', 'Retenció d’IRPF', 'Net al mes', 'Paga extra', 'Net a l’any'],
       cases: [
         { title: '{bruto} en 14 pagues', sub: 'Contracte indefinit, sense fills', text: 'Cada paga són {brutoPaga} bruts. La Seguretat Social es queda {ss} i Hisenda reté el {tipoIRPF}, que són {irpf}. T’arriben {neto} al mes i {extra} a cada paga extra, que no porta descompte de Seguretat Social perquè ja va repartit en les dotze nòmines. En tot l’any, {netoAnual}: el {pctNeto} del teu brut.' },
@@ -236,19 +241,22 @@ const ca = {
         heading: ['La teva nòmina,', 'línia a línia'],
         items: [
           ['Total meritat', 'El teu sou brut del mes, abans de cap descompte: salari base, complements i hores extra. Si cobres en 12 pagues, inclou la part de les extres.'],
-          ['Base de cotització', 'La xifra sobre la qual es calculen les cotitzacions: el teu brut anual entre 12, amb les pagues extra repartides. El 2026 no pot passar de {baseMax} al mes.'],
+          ['Base de cotització', 'La xifra sobre la qual es calculen les cotitzacions: el teu brut anual entre 12, amb les pagues extra repartides. El {year} no pot passar de {baseMax} al mes.'],
           ['Contingències comunes', 'El {pctComunes} de la base. Paga les baixes per malaltia comuna, la jubilació, la incapacitat permanent, les pensions de viduïtat i orfenesa i el permís per naixement i cura de menor.'],
           ['Atur', 'Un {pctDesempleo} amb contracte indefinit i un {pctDesempleoTemp} amb contracte temporal. Amb aquesta cotització generes el dret a l’atur.'],
           ['Formació professional', 'Un {pctFp} que finança la formació dels treballadors.'],
-          ['MEI', 'El Mecanisme d’Equitat Intergeneracional: un {pctMei} a càrrec teu, i un altre 0,75 % que hi posa l’empresa, per al Fons de Reserva de les pensions. Entre tots dos puja una dècima cada any fins al 2029.'],
-          ['Cotització de solidaritat', 'Només si el teu sou supera la base màxima. Des del 2025 es paga un petit percentatge del que passa del límit; a càrrec teu, entre el 0,19 % i el 0,24 %.'],
+          ['MEI', 'El Mecanisme d’Equitat Intergeneracional: un {pctMei} a càrrec teu, i un altre {meiEmpresa} que hi posa l’empresa, per al Fons de Reserva de les pensions. Entre tots dos puja una dècima cada any fins al 2029.'],
+          ['Cotització de solidaritat', 'Només si el teu sou supera la base màxima. Des del 2025 es paga un petit percentatge del que passa del límit; a càrrec teu, entre el {solMin} i el {solMax}.'],
           ['Retenció d’IRPF', 'Una bestreta de l’impost sobre la renda. L’empresa calcula el percentatge, el descompta de cada paga i l’ingressa a Hisenda. A la declaració es fa el compte final: si t’han retingut de més, t’ho tornen.'],
           ['Líquid a percebre', 'El que arriba al teu compte: el total meritat menys les cotitzacions i la retenció.'],
         ],
       },
     },
     faq: [
-      ['Quant és el salari mínim el 2026 i quant en queda net?', 'L’SMI del 2026 és de {smiMes} al mes en 14 pagues, {smiAnual} l’any. Amb contracte indefinit i sense fills en queden {smiNeto} nets al mes i {smiExtra} a cada paga extra. La nòmina porta una retenció del {smiTipo}, que recuperes si presentes la declaració de la renda, amb la deducció per a sous baixos, de fins a 590,89 €.'],
+      ['Quant és el salari mínim el {year} i quant en queda net?', 'L’SMI del {year} és de {smiMes} al mes en 14 pagues, {smiAnual} l’any. Amb contracte indefinit i sense fills en queden {smiNeto} nets al mes i {smiExtra} a cada paga extra. ' + Y({
+        2026: 'La nòmina porta una retenció del {smiTipo}, que recuperes si presentes la declaració de la renda, amb la deducció per a sous baixos, de fins a {dedImporte}.',
+        2027: 'Des del 2027 aquesta nòmina no porta retenció d’IRPF: la deducció per a sous baixos, de fins a {dedImporte}, s’aplica ja a la nòmina i no cal esperar la declaració de la renda.',
+      })],
       ['Quant puja el meu net si em pugen 1.000 € bruts?', 'Menys de 1.000 €. Amb 30.000 € bruts, passar a 31.000 € et deixa {sube1000} més a l’any, uns {sube1000Mes} a cada nòmina: la resta se’n va en cotitzacions i en una retenció una mica més alta. Prova-ho amb el teu sou.'],
       ['Per què la meva nòmina no coincideix amb el càlcul?', 'El més habitual: l’empresa ha recalculat la retenció perquè el sou t’ha canviat durant l’any, cobres alguna cosa en espècie (assegurança mèdica, cotxe d’empresa), el contracte dura menys d’un any i t’apliquen el mínim del 2 %, o les dades familiars que vas donar a l’empresa amb el model 145 no són les que has posat aquí. Compara el percentatge d’IRPF de la teva nòmina amb el de la calculadora.'],
       ['Puc demanar que em retinguin més IRPF?', 'Sí. Demana-ho per escrit a l’empresa almenys cinc dies abans que prepari la nòmina: aplicarà el percentatge que li diguis com a mínim fins a final d’any, i els següents mentre no demanis una altra cosa. Serveix si tens dos pagadors o altres ingressos i no vols que la declaració et surti a pagar.'],
@@ -258,7 +266,7 @@ const ca = {
   finiquito: {
     guide: {
       heading: ['Tres quitances', 'resoltes'],
-      intro: 'Una baixa voluntària, un acomiadament objectiu i un acomiadament improcedent amb antiguitat anterior al 2012, amb les regles del 2026.',
+      intro: 'Una baixa voluntària, un acomiadament objectiu i un acomiadament improcedent amb antiguitat anterior al 2012, amb les regles del {year}.',
       rows: ['Antiguitat', 'Salari de l’últim mes', 'Vacances', 'Pagues extra', 'Indemnització', 'Total brut'],
       cases: [
         { title: 'Baixa voluntària', sub: '{bruto} bruts en 14 pagues', text: 'Te’n vas tu, de manera que no hi ha indemnització, però la quitança la cobres igualment. Et deuen {salario} pels {diasMes} dies treballats del mes, {vacaciones} per {vacDias} de vacances sense gaudir i {pagas} per la part ja generada de les pagues extra.' },
@@ -288,7 +296,7 @@ const ca = {
   paro: {
     guide: {
       heading: ['Tres prestacions', 'resoltes'],
-      intro: 'Tres casos amb les quanties i els límits del 2026, per a una feina a jornada completa.',
+      intro: 'Tres casos amb les quanties i els límits del {year}, per a una feina a jornada completa.',
       rows: ['Base reguladora', 'Durada', 'Net al mes (70 %)', 'Net al mes (60 %)', 'Total'],
       cases: [
         { title: '{bruto} i un any cotitzat', sub: 'Sense fills a càrrec', text: 'Amb 12 mesos cotitzats et corresponen {duracion} d’atur, tots al 70 % de la base: {setenta} bruts, {neto70} un cop descomptada la teva cotització. En total, {total}.' },
@@ -301,7 +309,7 @@ const ca = {
           ['Prestació contributiva', 'L’atur pròpiament dit. El cobres per haver cotitzat almenys 360 dies en els últims sis anys, i l’import depèn del teu sou.'],
           ['Base reguladora', 'La mitjana de les teves bases de cotització per atur dels últims 180 dies. D’aquí surten el 70 % i el 60 % que cobres.'],
           ['Situació legal d’atur', 'Haver perdut la feina sense voler-ho: acomiadament, fi de contracte o ERO. La baixa voluntària no dona dret a l’atur.'],
-          ['IPREM', 'L’indicador amb què es fixen els màxims i els mínims: {iprem} al mes el 2026.'],
+          ['IPREM', 'L’indicador amb què es fixen els màxims i els mínims: {iprem} al mes el {year}.'],
           ['Subsidi', 'Un ajut de quantia fixa per a qui esgota l’atur o no arriba als 360 dies cotitzats i compleix els requisits de rendes. Són {sub95} al mes els sis primers mesos, {sub90} els sis següents i {sub80} després.'],
           ['Pagament únic', 'Cobrar d’un sol cop l’atur que et queda per començar com a autònom. Pots demanar fins al 100 % per a la inversió inicial o per pagar les quotes, si et queden almenys tres mensualitats.'],
           ['Complement de suport a l’ocupació', 'Si la prestació se’t va reconèixer per més de 12 mesos, passats els nou primers pots demanar aquest complement, que permet cobrar una part de l’atur juntament amb un sou, amb les condicions que fixa el SEPE.'],
@@ -319,7 +327,7 @@ const ca = {
   hora: {
     guide: {
       heading: ['Tres tarifes', 'resoltes'],
-      intro: 'Tres objectius d’ingressos convertits en preu per hora, amb la quota d’autònoms i l’IRPF del 2026.',
+      intro: 'Tres objectius d’ingressos convertits en preu per hora, amb la quota d’autònoms i l’IRPF del {year}.',
       rows: ['Facturació a l’any', 'Hores facturables', 'Quota d’autònoms', 'IRPF estimat', 'Preu per hora', 'Preu per dia'],
       cases: [
         { title: '{netoMes} nets al mes', sub: '{horasSemana} hores facturables a la setmana', text: 'Amb {gastosMes} de despeses al mes i {semanasLibres} setmanes lliures a l’any, has de facturar {facturacion}. Repartits entre {horas} hores facturables, són {hora} l’hora.' },
@@ -347,7 +355,7 @@ const ca = {
   autonomos: {
     guide: {
       heading: ['Tres quotes', 'resoltes'],
-      intro: 'Un primer any amb tarifa plana i dos casos per trams, amb la taula i el tipus del 2026.',
+      intro: 'Un primer any amb tarifa plana i dos casos per trams, amb la taula i el tipus del {year}.',
       rows: ['Rendiment computable', 'Tram', 'Base de cotització', 'Quota al mes', 'Quota a l’any'],
       cases: [
         { title: 'Primer any amb tarifa plana', sub: '{ingresos} d’ingressos i {gastos} de despeses al mes', text: 'Durant els dotze primers mesos pagues {cuota} al mes, guanyis el que guanyis. Sense tarifa plana, amb aquests ingressos series al tram {tramoN} i pagaries {cuotaTabla}: t’estalvies {ahorro} durant l’any.' },
@@ -361,7 +369,7 @@ const ca = {
           ['Despeses genèriques', 'Un 7 % que la Seguretat Social resta del rendiment abans de mirar el teu tram, sense que l’hagis de justificar. Si ets societari, un 3 %.'],
           ['Tram', 'Cadascun dels 15 esglaons de la taula. El teu rendiment computable decideix a quin ets i, amb ell, la teva base mínima.'],
           ['Base de cotització', 'La xifra sobre la qual pagues. Dins del teu tram en pots triar qualsevol entre la mínima i la màxima: amb una base més alta pagues més quota i també cobres més de baixa o de jubilació.'],
-          ['Tipus de cotització', 'El {tipoAutonomos} de la base: 28,3 % de contingències comunes, 1,3 % de contingències professionals, 0,9 % de cessament d’activitat, 0,1 % de formació i 0,9 % de MEI.'],
+          ['Tipus de cotització', 'El {tipoAutonomos} de la base: 28,3 % de contingències comunes, 1,3 % de contingències professionals, 0,9 % de cessament d’activitat, 0,1 % de formació i {meiAutonomoCorto} de MEI.'],
           ['Regularització', 'Cada any la Seguretat Social compara el que has cotitzat amb el que has guanyat segons Hisenda. Si t’has quedat curt, et reclama la diferència; si has pagat de més, te la torna.'],
           ['Cessament d’activitat', 'L’atur dels autònoms. Si compleixes els requisits, cobres el 70 % de la teva base.'],
         ],
@@ -371,7 +379,7 @@ const ca = {
       ['Quin dia es paga la quota d’autònoms?', 'L’últim dia hàbil de cada mes. El pagament és per domiciliació bancària, que és obligatòria.'],
       ['La quota d’autònoms desgrava?', 'Sí. És una despesa deduïble de la teva activitat: redueix el benefici sobre el qual pagues IRPF.'],
       ['Cobro alguna cosa si em poso malalt?', 'Sí, a partir del quart dia de baixa per malaltia comuna: el 60 % de la teva base de cotització fins al dia 20 i el 75 % des del 21. Per això importa la base que tries.'],
-      ['I si a més treballo per compte d’altri?', 'És la pluriactivitat: cotitzes en tots dos règims. Si les cotitzacions per contingències comunes de tots dos sumen més de 17.323,68 € el 2026, la Seguretat Social et torna d’ofici la meitat de l’excés, amb el límit de la meitat del que has pagat com a autònom per aquest concepte.'],
+      ['I si a més treballo per compte d’altri?', 'És la pluriactivitat: cotitzes en tots dos règims. Si les cotitzacions per contingències comunes de tots dos sumen més de {pluriLimite}, la Seguretat Social et torna d’ofici la meitat de l’excés, amb el límit de la meitat del que has pagat com a autònom per aquest concepte.'],
       ['Quant puja la quota quan s’acaba la tarifa plana?', 'Passes a pagar la del teu tram. Amb 2.500 € d’ingressos i 400 € de despeses al mes, de {tarifaPlana} a {cuotaEjemplo}: {ahorroPlana} més a l’any. Convé tenir-ho previst des del primer dia.'],
     ],
   },
@@ -409,7 +417,7 @@ const ca = {
   comparar: {
     guide: {
       heading: ['Tres sous', 'comparats'],
-      intro: 'El que hauries de facturar com a autònom per quedar-te el mateix net que amb tres sous diferents, amb les regles del 2026.',
+      intro: 'El que hauries de facturar com a autònom per quedar-te el mateix net que amb tres sous diferents, amb les regles del {year}.',
       rows: ['Net en nòmina', 'Cost per a l’empresa', 'Quota d’autònoms', 'IRPF estimat', 'Facturar a l’any', 'Sobre el teu brut'],
       cases: [
         { title: '{bruto} de sou brut', sub: '{gastos} de despeses a l’any com a autònom', text: 'En nòmina et queden {neto} a l’any. Per al mateix com a autònom hauries de facturar {facturacion}: {cuota} de quota, {irpf} d’IRPF i {gastos} de despeses. Un {extra} més que el teu brut.' },
@@ -419,7 +427,7 @@ const ca = {
       terms: {
         heading: ['El que canvia', 'quan et fas autònom'],
         items: [
-          ['Cotització', 'En nòmina pagues el {pctSS} de la base i l’empresa un altre 30,65 %. Com a autònom pagues tu la quota sencera, segons el teu tram d’ingressos.'],
+          ['Cotització', 'En nòmina pagues el {pctSS} de la base i l’empresa un altre {ssEmpresa}. Com a autònom pagues tu la quota sencera, segons el teu tram d’ingressos.'],
           ['Vacances i festius', 'L’assalariat els cobra. L’autònom, si no treballa, no factura: la seva tarifa ha de cobrir també aquestes setmanes.'],
           ['Atur', 'L’assalariat té prestació d’atur. L’autònom té el cessament d’activitat: el 70 % de la seva base, si compleix els requisits.'],
           ['Baixes', 'Tots dos cobren des del quart dia d’una malaltia comuna, però l’autònom sobre la base que ha triat, que sol ser més baixa que un sou.'],
@@ -430,11 +438,11 @@ const ca = {
       },
     },
     faq: [
-      ['Puc ser assalariat i autònom alhora?', 'Sí, se’n diu pluriactivitat. Cotitzes en tots dos règims i, si les cotitzacions per contingències comunes de tots dos sumen més de 17.323,68 € el 2026, la Seguretat Social et torna d’ofici la meitat de l’excés.'],
+      ['Puc ser assalariat i autònom alhora?', 'Sí, se’n diu pluriactivitat. Cotitzes en tots dos règims i, si les cotitzacions per contingències comunes de tots dos sumen més de {pluriLimite}, la Seguretat Social et torna d’ofici la meitat de l’excés.'],
       ['Quant canvia el compte amb la tarifa plana?', 'Força el primer any. Amb 30.000 € bruts, per igualar el teu net hauries de facturar {factPlana} amb tarifa plana i {factNormal} sense: {difPlana} de diferència. Si penses en més d’un any, fes el compte amb la quota normal.'],
       ['Què és un autònom dependent o TRADE?', 'Un autònom que rep d’un sol client almenys el 75 % dels seus ingressos. La llei li reconeix 18 dies hàbils d’interrupció a l’any, però continua pagant la seva quota i no té les vacances pagades ni l’atur d’un assalariat.'],
     ],
   },
 };
 
-export const GUIDE = { es, ca };
+export const GUIDE = { es: withYearText(es, 'es'), ca: withYearText(ca, 'ca') };

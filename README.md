@@ -24,7 +24,7 @@ Web estàtica (Astro) amb set calculadores, en castellà i català:
 ```bash
 npm install
 npm run dev      # http://localhost:4321
-npm test         # 27 proves de la lògica fiscal i laboral (AEAT 2026, ET, LGSS)
+npm test         # 36 proves de la lògica fiscal i laboral (AEAT, ET, LGSS) i dels textos
 npm run build    # genera dist/
 ```
 
@@ -44,11 +44,26 @@ npm run build    # genera dist/
 4. Cloudflare aplica automàticament `public/_headers` (seguretat i memòria cau).
 5. Dona d'alta el domini a Google Search Console i envia `https://el-teu-domini/sitemap-index.xml`.
 
+## Canvi d'any
+
+La web aplica les regles d'un sol any, el de `DEFAULT_YEAR` a `src/lib/year.js`. Per passar-la al 2027:
+
+1. Mira a `src/lib/params.js` què hi ha a `pendiente` del 2027 i comprova al BOE si ja s'ha publicat (base màxima, taula d'autònoms, tarifa plana, algorisme de retencions de l'AEAT). Posa-hi la xifra oficial i treu-la de la llista.
+2. Prova-ho sense tocar res més: `$env:QUANT_YEAR = '2027'; npm test; npm run build` (PowerShell) i mira la web amb `npm run preview`.
+3. Canvia `DEFAULT_YEAR` a 2027 i la data `updated` de `src/config.js`, afegeix una línia al registre de canvis (`src/lib/i18n.js`) i publica.
+4. Revisa la pàgina `/nomina-2027/` (`src/lib/i18n-year.js`) i l'enllaç a l'algorisme de l'AEAT de `MethodPage.astro`.
+
+Els casos resolts a mà de `tests/tax.test.js` són del 2026 i es comproven sempre amb les regles d'aquell any; les del 2027 són a `tests/year.test.js`.
+
 ## On hi ha cada cosa
 
-- `src/lib/tax.js`: paràmetres i fórmules del 2026 (Seguretat Social, retenció d'IRPF, trams d'autònoms). **Revisa'ls cada gener.**
+- `src/lib/tax.js`: les fórmules (Seguretat Social, retenció d'IRPF, trams d'autònoms, quitança, atur).
+- `src/lib/params.js`: les xifres de cada any (cotitzacions, salari mínim, deduccions, taula d'autònoms), amb la norma de cadascuna. El que encara no s'ha publicat per a un any s'apunta a `pendiente`.
+- `src/lib/year.js`: l'any que aplica tota la web. Vegeu «Canvi d'any».
+- `src/lib/yeartext.js`: l'any i les xifres anuals que surten als textos (`{year}`, `{ssTotal}`, `{baseMaxima}`…) i les frases amb una versió per any (`Y({ 2026: '…', 2027: '…' })`).
+- `src/lib/yearpage.js`, `src/lib/i18n-year.js` i `src/components/YearPage.astro`: la pàgina «Nòmina 2027: què canvia» (`/nomina-2027/`), que compara els mateixos sous amb les regles dels dos anys.
 - `src/lib/i18n.js`: els textos de la interfície en castellà i català.
-- `src/lib/i18n-guide.js`: els casos resolts, el vocabulari i les preguntes afegides amb ells. Les xifres entre claus les omple `src/lib/guide.js` amb les funcions de les calculadores; les escrites a mà s'han de revisar cada gener.
+- `src/lib/i18n-guide.js`: els casos resolts, el vocabulari i les preguntes afegides amb ells. Les xifres entre claus les omple `src/lib/guide.js` amb les funcions de les calculadores; les que canvien cada any surten de `yeartext.js`, i les escrites a mà s'han de revisar cada gener.
 - `src/components/CalcPage.astro`: la pàgina de cada calculadora.
 - `src/lib/salary.js`, `src/lib/i18n-salary.js`, `src/components/SalaryPage.astro` i `SalaryHub.astro`: les pàgines per sou brut (`/sueldo-neto/30000-euros-brutos/`, `/ca/sou-net/30000-euros-bruts/`) i la seva taula general. La llista de sous és a `SALARIES`; totes les xifres surten de `tax.js`.
 - `src/scripts/app.js`: la interacció (càlcul en directe, compartir, seccions, preguntes freqüents).
