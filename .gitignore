@@ -6,3 +6,6 @@ dist/
 .tools/cand/
 .tools/ref/
 .wrangler/
+
+# Temporary working copies of review agents
+.claude/worktrees/
