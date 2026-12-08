@@ -5,6 +5,7 @@ import Footer from './Footer.astro';
 import { T, ROUTES } from '../lib/i18n.js';
 import { SITE, ADS_ON } from '../config.js';
 import { absolute, withBase } from '../lib/paths.js';
+import { CHANNEL } from '../lib/videos.js';
 import { SS, IPREM, TARIFA_PLANA, TIPO_AUTONOMOS, BASE_MIN_SOCIETARIO, EXENCION_INDEMNIZACION, COTIZACION_PARO, DIFICIL } from '../lib/tax.js';
 interface Props { lang: 'es' | 'ca' }
 const { lang } = Astro.props;
@@ -35,7 +36,7 @@ const jsonld = [{
   url: absolute(ROUTES[lang].metodologia),
   inLanguage: t.locale,
   dateModified: SITE.updated,
-  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, founder: { '@type': 'Person', name: SITE.owner } },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, sameAs: [CHANNEL.url], founder: { '@type': 'Person', name: SITE.owner } },
 }];
 ---
 <Base lang={lang} title={m.title} description={m.description} path={ROUTES[lang].metodologia} alternates={{ es: ROUTES.es.metodologia, ca: ROUTES.ca.metodologia }} jsonld={jsonld}>

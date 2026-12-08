@@ -7,6 +7,7 @@ import Stages from './Stages.astro';
 import World from './World.astro';
 import AdSlot from './AdSlot.astro';
 import Guide from './Guide.astro';
+import Videos from './Videos.astro';
 import { T, ROUTES, CALCS } from '../lib/i18n.js';
 import { DEFAULTS, compute, split, fill, makeFormat } from '../lib/calcs.js';
 import { sueldoNeto, asalariadoOAutonomo, TRAMOS_AUTONOMOS, TIPO_AUTONOMOS, DURACION_PARO } from '../lib/tax.js';
@@ -14,6 +15,7 @@ import { guideVars, nb } from '../lib/guide.js';
 import { GUIDE } from '../lib/i18n-guide.js';
 import { SALARY_TEXT } from '../lib/i18n-salary.js';
 import { SALARIES, SALARY_HUB } from '../lib/salary.js';
+import { CHANNEL, videosFor } from '../lib/videos.js';
 import { SITE } from '../config.js';
 import { absolute, withBase } from '../lib/paths.js';
 
@@ -34,6 +36,7 @@ const resultUnit = calc === 'hora' ? '/h' : '';
 // The questions added with the worked examples live in i18n-guide.js. Some answers quote figures
 // worked out by the calculators, written there as placeholders.
 const extra = GUIDE[lang][calc];
+const videos = videosFor({ calc });
 const faqVars = guideVars(calc, t.locale);
 const faq = [...c.faq, ...(extra?.faq ?? [])].map(([q, a]) => [nb(q), nb(fill(a, faqVars))]);
 
@@ -50,7 +53,7 @@ const jsonld = [
     inLanguage: t.locale,
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, sameAs: [CHANNEL.url] },
     dateModified: SITE.updated,
   },
   {
@@ -667,7 +670,9 @@ const entradas = calc === 'sueldo' ? {
       </section>
     )}
 
-    {extra && <Guide lang={lang} calc={calc} spaced={!!c.stages} />}
+    {extra && <Guide lang={lang} calc={calc} spaced={!!c.stages && videos.length === 0} />}
+
+    {videos.length > 0 && <Videos lang={lang} videos={videos} spaced={!!c.stages} />}
 
     {c.stages && <Stages lang={lang} calc={calc} />}
 

@@ -513,6 +513,24 @@ details.more .stepper output { background: var(--night); }
   .terms-list > div { padding: 18px 0 22px; }
 }
 
+/* ---------- Section: the channel's videos ---------- */
+.videos { padding-block: var(--section) 0; }
+.videos.is-spaced { padding-bottom: var(--section); }
+.vid-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 220px)); gap: 8px; margin-top: 48px; }
+.vid { display: grid; gap: 4px; color: inherit; text-decoration: none; }
+.vid-img { position: relative; display: block; aspect-ratio: 9 / 16; margin-bottom: 8px; overflow: hidden; background: var(--night); }
+.vid-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease-soft); }
+.vid-play { position: absolute; left: 0; bottom: 0; width: 40px; height: 40px; }
+.vid-play rect { fill: var(--accent); }
+.vid-play path { fill: var(--accent-ink); }
+.vid-title { font-weight: 500; line-height: 1.25; }
+.vid-meta { font-size: var(--step-small); color: var(--muted); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 0.07em; }
+.vid-channel { margin-top: 28px; }
+@media (hover: hover) and (pointer: fine) { .vid:hover .vid-img img { transform: scale(1.04); } }
+@media (max-width: 767px) {
+  .vid-list { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
+}
+
 /* ---------- Pages per salary ---------- */
 .sal-hero { padding-bottom: clamp(40px, 6vw, 88px); }
 .sal-head { padding-top: clamp(40px, 6vw, 88px); }
@@ -619,6 +637,7 @@ details.more .stepper output { background: var(--night); }
 .tile-time p { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .tile-mail { grid-column: span 3; }
 .tile-mail a { font-size: 1.25rem; word-break: break-word; }
+.tile-links { display: grid; gap: 6px; justify-items: start; }
 .tile-word { grid-column: span 8; min-height: 320px; background: var(--ink); color: var(--bg); align-items: center; justify-content: center; overflow: hidden; }
 .tile-word [data-wordmark] { display: inline-flex; font-size: clamp(2.75rem, 0.5rem + 8.5vw, 9.5rem); font-weight: 700; text-transform: uppercase; letter-spacing: -0.05em; line-height: 0.8; }
 .tile-word .ch { display: inline-block; overflow: hidden; padding-bottom: 0.04em; }

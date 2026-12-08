@@ -1,0 +1,32 @@
+---
+// Links to the channel's Shorts that explain the page's subject. Only links: nothing from YouTube loads here.
+import { CHANNEL, VIDEO_TEXT, videoUrl } from '../lib/videos.js';
+import { withBase } from '../lib/paths.js';
+
+// `spaced`: the next section is a full-width panel, so this one needs room below it
+interface Props { lang: 'es' | 'ca'; videos: { id: string; title: string }[]; spaced?: boolean }
+const { lang, videos, spaced = false } = Astro.props;
+const s = VIDEO_TEXT[lang];
+const img = (id: string, w: number) => withBase(`/img/yt/${id}-${w}.webp`);
+---
+<section class:list={['videos', 'wrap', { 'is-spaced': spaced }]} aria-labelledby="vd-h">
+  <div class="bands-head" data-reveal>
+    <h2 id="vd-h" data-lines><span class="ln"><span>{s.heading[0]}</span></span><span class="ln"><span>{s.heading[1]}</span></span></h2>
+  </div>
+  <p class="guide-intro" data-reveal>{s.intro}</p>
+  <ul class="vid-list">
+    {videos.map((v, i) => (
+      <li data-reveal style={`--i:${i}`}>
+        <a class="vid" href={videoUrl(v.id)} target="_blank" rel="noopener" lang="es">
+          <span class="vid-img">
+            <img src={img(v.id, 270)} srcset={`${img(v.id, 270)} 270w, ${img(v.id, 540)} 540w`} sizes="(max-width: 767px) 46vw, 220px" width="270" height="480" alt="" loading="lazy" decoding="async" />
+            <svg class="vid-play" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" /><path d="M15 11.5v17l14-8.5z" /></svg>
+          </span>
+          <span class="vid-title">{v.title}</span>
+          <span class="vid-meta" lang={lang}>{s.watch}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="vid-channel" data-reveal><a class="link" href={CHANNEL.url} target="_blank" rel="noopener">{s.channel} {CHANNEL.handle}</a></p>
+</section>

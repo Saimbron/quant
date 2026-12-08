@@ -4,12 +4,14 @@
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
+import Videos from './Videos.astro';
 import { T, ROUTES } from '../lib/i18n.js';
 import { SALARY_TEXT } from '../lib/i18n-salary.js';
 import { salaryData, salaryVars, salaryLinks, salaryPath, calcLink, SALARY_HUB } from '../lib/salary.js';
 import { makeFormat, fill } from '../lib/calcs.js';
 import { nb } from '../lib/guide.js';
 import { absolute, withBase } from '../lib/paths.js';
+import { videosFor } from '../lib/videos.js';
 
 interface Props { lang: 'es' | 'ca'; bruto: number }
 const { lang, bruto } = Astro.props;
@@ -27,6 +29,7 @@ const other = lang === 'es' ? 'ca' : 'es';
 const hub = withBase(SALARY_HUB[lang]);
 const home = withBase(ROUTES[lang].sueldo);
 const links = salaryLinks(bruto);
+const videos = videosFor({ salary: bruto });
 
 const rows = (r: typeof p14) => [
   ['bruto', f.eur(r.brutoPaga)],
@@ -188,6 +191,8 @@ const jsonld = [{
         ))}
       </dl>
     </section>
+
+    {videos.length > 0 && <Videos lang={lang} videos={videos} />}
 
     <section class="sal-sec sal-end wrap">
       <p class="sal-note">{say(s.foot)}</p>

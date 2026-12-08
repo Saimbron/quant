@@ -4,6 +4,7 @@ import { SITE, ADS_ON } from '../config.js';
 import { withBase } from '../lib/paths.js';
 import { SALARY_TEXT } from '../lib/i18n-salary.js';
 import { SALARY_HUB } from '../lib/salary.js';
+import { CHANNEL, VIDEO_TEXT } from '../lib/videos.js';
 interface Props { lang: 'es' | 'ca' }
 const { lang } = Astro.props;
 const t = T[lang];
@@ -28,7 +29,7 @@ const updated = new Date(SITE.updated).toLocaleDateString(t.locale, { day: 'nume
   </div>
   <div class="tile tile-mail">
     <h2 style="font-size:var(--step-small);font-weight:500;color:var(--muted)">{f.write}</h2>
-    <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    <p class="tile-links"><a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a><a class="link" href={CHANNEL.url} target="_blank" rel="noopener me">{VIDEO_TEXT[lang].footer} {CHANNEL.handle}</a></p>
   </div>
   <div class="tile tile-word" aria-hidden="true"><span data-wordmark>{[...'Quantneto'].map((ch) => <span class="ch"><span>{ch}</span></span>)}</span></div>
   <a class="tile tile-cta" href={withBase(ROUTES[lang].sueldo)}>
