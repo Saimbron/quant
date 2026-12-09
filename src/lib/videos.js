@@ -9,8 +9,12 @@ export const VIDEOS = [
   { id: 'QcYv_ufkXOk', year: 2026, title: '¿12 pagas o 14? Lo que cobras cada mes con el mismo sueldo', calcs: ['sueldo'], salaries: 'all' },
   { id: 'OSr1CvCXi10', year: 2026, title: 'Te suben 100 € al mes: esto es lo que te llega', calcs: ['sueldo'], salaries: 'all' },
   { id: 'xUjlhj5yuCE', year: 2026, title: '¿Hasta qué día trabajas para Hacienda?', calcs: ['sueldo'] },
-  { id: 'aj_xR_RSbBo', year: 2026, title: '¿Cuánto cobras de paro según tu sueldo?', calcs: ['paro'] },
-  { id: '0mCvWWLYscs', year: 2026, title: 'Autónomo: cuánto tienes que facturar para ganar 2.000 €', calcs: ['hora', 'comparar', 'autonomos'] },
+  // On YouTube these two carry each other's title and description (seen on 2026-12-09). Here each one
+  // goes by what the video shows, which is also what its thumbnail shows.
+  { id: '0mCvWWLYscs', year: 2026, title: '¿Cuánto cobras de paro según tu sueldo?', calcs: ['paro'] },
+  { id: 'aAzVQH5QGE4', year: 2026, title: 'Cuota de autónomos: lo que pagas según lo que ganas', calcs: ['autonomos'] },
+  { id: '5ySdPvR__-4', year: 2026, title: 'Autónomo: cuánto tienes que facturar para cobrar como un asalariado', calcs: ['comparar'] },
+  { id: 'aj_xR_RSbBo', year: 2026, title: 'Autónomo: cuánto tienes que facturar para ganar 2.000 €', calcs: ['hora', 'comparar', 'autonomos'] },
 ];
 
 export const videoUrl = (id) => `https://www.youtube.com/shorts/${id}`;
